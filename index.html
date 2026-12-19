@@ -1,140 +1,134 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dubai Mall — Shopping Rush Prototype</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dubai Mall — The Living Mall | Prototype 0.2</title>
 <style>
-:root{--bg:#101923;--panel:#172432;--panel2:#203244;--ink:#edf4f7;--muted:#9eb0bd;--gold:#f4c66a;--mint:#71d6b2;--red:#ff887e}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,system-ui,Segoe UI,Arial,sans-serif}
-header{height:64px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #2a3a49;background:#121e29}
-.brand{display:flex;gap:12px;align-items:center}.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#f4c66a,#c88748);display:grid;place-items:center;color:#18232d;font-weight:900;font-size:18px}
-h1{font-size:16px;margin:0;letter-spacing:.2px}header small{color:var(--muted)}.pill{border:1px solid #3a4d5d;padding:7px 11px;border-radius:30px;color:var(--muted)}
-main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;padding:14px;max-width:1600px;margin:auto}
-.game-wrap{min-width:0;background:#152330;border:1px solid #2b3e4e;border-radius:16px;overflow:hidden;position:relative}
-.topbar{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #2b3e4e}.topbar strong{font-size:13px}.topbar span{color:var(--muted);font-size:12px}
-#game{width:100%;height:min(72vh,720px);min-height:470px;display:block;background:#b9c5c2;cursor:crosshair}
-.controls{padding:10px 15px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.sidebar{display:flex;flex-direction:column;gap:12px}.card{background:var(--panel);border:1px solid #2b3e4e;border-radius:15px;padding:14px}
-.card h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#a9bdc9;margin:0 0 12px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:var(--panel2);padding:10px;border-radius:10px}.stat label{display:block;color:var(--muted);font-size:11px}.stat b{font-size:20px}
-.progress{height:6px;background:#314657;border-radius:10px;overflow:hidden;margin-top:9px}.progress i{display:block;height:100%;background:var(--mint);width:0}
-.list{display:flex;flex-direction:column;gap:8px}.item{display:flex;align-items:center;justify-content:space-between;background:#203244;padding:9px 10px;border-radius:9px}.item.done{opacity:.55;text-decoration:line-through}.item small{color:var(--muted)}
-.event{padding:10px;background:#27384a;border-left:3px solid var(--gold);border-radius:8px;color:#dbe6eb;font-size:12px;min-height:54px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}button{border:0;border-radius:9px;padding:9px 12px;background:#d9ad5d;color:#18232d;font-weight:700;cursor:pointer}button.secondary{background:#2a4052;color:#dce7ed}button:hover{filter:brightness(1.1)}
-#shopPanel{display:none}.shop-title{display:flex;justify-content:space-between;align-items:center}.shop-title b{font-size:15px}.tag{font-size:10px;padding:4px 7px;border-radius:20px;background:#33495b;color:#c5d6df}
-.notice{position:absolute;top:66px;left:50%;transform:translateX(-50%);background:#132330eF;border:1px solid #526a7a;border-radius:10px;padding:9px 14px;pointer-events:none;opacity:0;transition:opacity .2s}.notice.show{opacity:1}
-footer{text-align:center;color:#8195a3;padding:5px 12px 18px;font-size:11px}
-@media(max-width:900px){main{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#game{height:60vh;min-height:420px}}
-@media(max-width:560px){main{padding:8px}.sidebar{display:flex}header{padding:0 12px}.pill{font-size:11px}#game{min-height:390px}}
+:root{--ink:#f4f0e8;--muted:#aeb8c6;--gold:#e6bd78;--panel:rgba(13,22,34,.88);--line:rgba(255,255,255,.12);--mint:#8de0c2}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#09121e;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+body{background:radial-gradient(ellipse at 48% 42%,#203448 0,#101e2d 48%,#08111b 100%)}
+#app{height:100%;display:grid;grid-template-rows:70px 1fr 54px;gap:10px;padding:12px}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(110deg,rgba(22,37,53,.96),rgba(11,20,31,.92));box-shadow:0 12px 40px #0005}
+.brand{display:flex;align-items:center;gap:13px}.mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#f0d39c,#a87942);display:grid;place-items:center;color:#17202b;font-size:20px;font-weight:900;box-shadow:0 4px 18px #d7ac6b55}
+.brand h1{font-size:14px;letter-spacing:.16em;margin:0;font-weight:800}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.2em;margin-top:4px}
+.topmeta{display:flex;gap:9px;align-items:center}.pill{border:1px solid var(--line);background:#ffffff08;border-radius:999px;padding:9px 13px;font-size:11px;color:#dce4ed}.pill b{color:var(--gold);font-variant-numeric:tabular-nums}
+main{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px}
+.stage{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:radial-gradient(ellipse at 50% 48%,#304456 0,#172a3b 56%,#101b29 100%);box-shadow:0 20px 60px #0006}
+.stage:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#ffffff07 1px,transparent 1px),linear-gradient(45deg,#ffffff05 1px,transparent 1px);background-size:44px 44px;opacity:.3;pointer-events:none}
+#game{width:100%;height:100%;display:block}
+.overlay{position:absolute;left:18px;top:16px;display:flex;gap:8px;pointer-events:none}.tag{padding:8px 11px;border-radius:10px;background:#0b1725c9;border:1px solid #ffffff18;font-size:10px;letter-spacing:.12em;color:#d9e4ed;text-transform:uppercase;backdrop-filter:blur(8px)}
+.legend{position:absolute;bottom:15px;left:18px;display:flex;gap:13px;background:#0b1725d9;padding:9px 12px;border-radius:10px;border:1px solid var(--line);font-size:10px;color:#b8c5d2}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:var(--mint)}
+.sidebar{min-height:0;display:flex;flex-direction:column;gap:10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:0 12px 35px #0003;backdrop-filter:blur(14px)}
+.panel h2{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#cbd5df;margin:0 0 13px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:#ffffff08;border:1px solid #ffffff0c;border-radius:11px;padding:10px}.stat span{display:block;color:#91a0b0;font-size:9px;letter-spacing:.13em;text-transform:uppercase}.stat strong{display:block;font-size:19px;margin-top:5px;font-variant-numeric:tabular-nums;color:#f4e8d3}.progress{height:5px;border-radius:9px;background:#ffffff17;margin-top:10px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,#d6a85e,#f2d9a4);width:0%;transition:width .25s}
+.list{display:grid;gap:7px}.task{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:10px;background:#ffffff07;border:1px solid #ffffff0b;font-size:11px;color:#d8e0e8}.task .check{width:17px;height:17px;border-radius:6px;border:1px solid #718092;display:grid;place-items:center;color:#0d1a25;font-size:11px;flex:none}.task.done{opacity:.55;text-decoration:line-through}.task.done .check{background:var(--mint);border-color:var(--mint)}
+.offer{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #ffffff12;font-size:11px}.offer:last-child{border:0}.offer b{color:var(--gold);font-size:10px}.hint{font-size:10px;line-height:1.55;color:#9eacba}
+#shopPanel{display:none;position:absolute;right:18px;top:65px;width:230px;z-index:5;background:#0b1725ed;border:1px solid #d8b77b66;border-radius:14px;padding:14px;box-shadow:0 16px 40px #0008}#shopPanel h3{margin:0 0 4px;font-size:14px}#shopPanel p{margin:0 0 12px;color:#aebbc8;font-size:10px}.buy{width:100%;border:0;border-radius:9px;padding:10px;background:linear-gradient(100deg,#d4a45d,#f0d5a1);color:#1a2632;font-weight:800;cursor:pointer}.close{float:right;background:none;border:0;color:#b9c4cf;font-size:17px;cursor:pointer}
+footer{display:flex;align-items:center;justify-content:space-between;padding:0 16px;border:1px solid var(--line);border-radius:15px;background:#0d1927d9;color:#aebbc8;font-size:10px}.keys{display:flex;gap:7px;align-items:center}.key{padding:5px 8px;border-radius:6px;background:#ffffff10;border:1px solid #ffffff19;color:#e9edf2;font-size:10px}
+#toast{position:absolute;bottom:55px;left:50%;transform:translateX(-50%);background:#0b1725ed;border:1px solid #d8b77b66;padding:10px 15px;border-radius:11px;font-size:11px;opacity:0;transition:opacity .2s;pointer-events:none}
+@media(max-width:850px){#app{padding:7px;grid-template-rows:58px 1fr 48px}main{grid-template-columns:1fr;grid-template-rows:minmax(300px,1fr) auto}.sidebar{display:grid;grid-template-columns:1fr 1fr;max-height:230px;overflow:auto}.sidebar .panel:first-child{grid-column:1/-1}.stage{min-height:300px}.topmeta .pill:nth-child(2){display:none}}
+@media(max-width:520px){.sidebar{grid-template-columns:1fr 1fr}.sidebar .panel:first-child{grid-column:1/-1}.brand h1{font-size:11px}.topmeta .pill{padding:7px 9px}.panel{padding:10px}.task{font-size:10px}}
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="logo">D</div><div><h1>DUBAI MALL · SHOPPING RUSH</h1><small>Isometric simulation · Prototype 0.1</small></div></div><div class="pill">GROUND FLOOR CONCEPT MAP</div></header>
+<div id="app">
+<header>
+ <div class="brand"><div class="mark">D</div><div><h1>DUBAI MALL <span style="color:var(--gold)">/</span> THE LIVING MALL</h1><small>ISOMETRIC SHOPPING ADVENTURE · PROTOTYPE 0.2</small></div></div>
+ <div class="topmeta"><div class="pill">GROUND FLOOR</div><div class="pill">SESSION <b id="clockTop">15:00</b></div><div class="pill">AED <b id="moneyTop">650</b></div></div>
+</header>
 <main>
-<section class="game-wrap">
- <div class="topbar"><strong>Explore the mall</strong><span>Click a shop to inspect · Walk with WASD / arrow keys</span></div>
- <canvas id="game" width="1100" height="760"></canvas>
- <div class="notice" id="notice"></div>
- <div class="controls"><span>⌨ WASD / arrows: move · Click a store: inspect · E: interact when nearby</span><span>Map is an original illustrative layout, not an official Dubai Mall plan.</span></div>
-</section>
-<aside class="sidebar">
- <section class="card"><h2>Shopping session</h2><div class="stats">
-  <div class="stat"><label>Time remaining</label><b id="timer">15:00</b></div>
-  <div class="stat"><label>Budget remaining</label><b id="money">AED 650</b></div>
-  <div class="stat"><label>Items collected</label><b id="count">0 / 4</b></div>
-  <div class="stat"><label>Mall crowd</label><b id="crowd">Calm</b></div>
- </div><div class="progress"><i id="progress"></i></div></section>
- <section class="card"><h2>Your shopping list</h2><div class="list" id="shoppingList"></div></section>
- <section class="card" id="shopPanel"><div class="shop-title"><b id="shopName">Store</b><span class="tag" id="shopCategory">Retail</span></div><p id="shopDesc" style="color:var(--muted);font-size:12px"></p><div id="shopOffer" style="margin:10px 0;color:var(--gold)"></div><div class="actions"><button id="buyBtn">Buy item</button><button class="secondary" id="closeShop">Close</button></div></section>
- <section class="card"><h2>Mall activity</h2><div class="event" id="event">Welcome! Your mission is to collect four items before the session ends. Explore freely.</div></section>
- <section class="card"><h2>How to play</h2><div style="color:var(--muted);font-size:12px">Walk through the corridors. Visit stores, compare offers and manage your time. Shops and crowd conditions change as the session progresses.</div><div class="actions" style="margin-top:12px"><button class="secondary" id="reset">Restart session</button></div></section>
-</aside>
+ <section class="stage">
+  <canvas id="game"></canvas>
+  <div class="overlay"><div class="tag">✦ Grand Atrium</div><div class="tag" id="mallMood">Mall ambience · lively</div></div>
+  <div class="legend"><span><i class="dot"></i> You</span><span>◇ Shop</span><span>✦ Limited offer</span><span>● Visitors</span></div>
+  <div id="shopPanel"><button class="close" id="closeShop">×</button><h3 id="shopName">Store</h3><p id="shopDesc">Browse the latest offers.</p><button class="buy" id="buyBtn">Purchase item</button></div>
+  <div id="toast"></div>
+ </section>
+ <aside class="sidebar">
+  <section class="panel"><h2>Your shopping mission</h2><div class="stats"><div class="stat"><span>Budget left</span><strong id="money">AED 650</strong></div><div class="stat"><span>Time remaining</span><strong id="clock">15:00</strong></div></div><div class="progress"><i id="bar"></i></div><div style="display:flex;justify-content:space-between;margin-top:7px;color:#9eacba;font-size:9px"><span id="doneCount">0 / 4 collected</span><span>MISSION 01</span></div></section>
+  <section class="panel"><h2>Shopping list</h2><div class="list" id="tasks"></div></section>
+  <section class="panel"><h2>Happening now</h2><div class="offer"><span>✨ Atrium flash offer</span><b>−15% · 02:30</b></div><div class="offer"><span>👥 Crowd forecast</span><b id="crowd">MODERATE</b></div><div class="offer"><span>🛍️ Store activity</span><b id="activity">ACTIVE</b></div><p class="hint" style="margin:10px 0 0">Explore freely. Offers and footfall shift as the mall gets busier. You don't have to follow a fixed route.</p></section>
+ </aside>
 </main>
-<footer>Prototype environment and fictional store names. Not affiliated with or endorsed by Emaar or Dubai Mall.</footer>
+<footer><div class="keys"><span class="key">W A S D</span><span class="key">↑ ↓ ← →</span><span>Move</span><span class="key">E</span><span>Interact</span></div><div>Walk near a storefront and press E · Click a store to inspect it</div><div>DEMO BUILD</div></footer>
+</div>
 <script>
 (()=>{
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const W=1100,H=760,tw=72,th=36,ox=550,oy=115;
-const gridW=13,gridH=13;
-const walk=new Set();
-for(let y=1;y<12;y++)for(let x=1;x<12;x++){
-  if((x>=3&&x<=9)||(y>=4&&y<=8)||(x===2)||(x===10))walk.add(`${x},${y}`);
-}
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),stage=canvas.parentElement;
+let W=1100,H=700,dpr=1,scale=1,ox=0,oy=0;
+function resize(){const r=stage.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);canvas.width=r.width*dpr;canvas.height=r.height*dpr;canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';W=r.width;H=r.height;ctx.setTransform(dpr,0,0,dpr,0,0);scale=Math.min(W/1100,H/700);ox=(W-1100*scale)/2;oy=(H-700*scale)/2}
+window.addEventListener('resize',resize);resize();
 const stores=[
-{id:'fashion',name:'Fashion Avenue',cat:'Fashion',x:2,y:3,item:'T-shirt',price:85,desc:'Seasonal styles and a limited-time offer.',offer:'TODAY: 15% off selected styles',color:'#d6a9a0'},
-{id:'tech',name:'Gadget Gallery',cat:'Electronics',x:10,y:3,item:'Headphones',price:220,desc:'Audio, accessories and smart devices.',offer:'A popular model is running low on stock.',color:'#8eb8c8'},
-{id:'shoes',name:'Step & Style',cat:'Footwear',x:2,y:9,item:'Shoes',price:190,desc:'Everyday trainers and premium footwear.',offer:'New sizes have just arrived.',color:'#b9a47a'},
-{id:'gift',name:'The Gift Studio',cat:'Gifts',x:10,y:9,item:'Birthday gift',price:110,desc:'Small gifts, keepsakes and surprises.',offer:'A bundle deal may appear later.',color:'#b9a5d4'},
-{id:'food',name:'Atrium Café',cat:'Food',x:6,y:2,item:'Coffee',price:28,desc:'A place to take a break and watch the mall.',offer:'Queue: '+(2+Math.floor(Math.random()*4))+' people',color:'#c99d70'},
-{id:'arcade',name:'Pixel Arcade',cat:'Entertainment',x:6,y:10,item:'Arcade token',price:20,desc:'A quick game and a chance to win a voucher.',offer:'Try your luck for a shopping voucher.',color:'#8ec69f'}
+{id:'fashion',name:'MAISON ÉTOILE',x:260,y:205,color:'#b98c66',item:'T-shirt',price:85,desc:'Contemporary fashion · soft cotton essentials'},
+{id:'tech',name:'TECH BOULEVARD',x:490,y:135,color:'#63899b',item:'Headphones',price:220,desc:'Audio, gadgets and personal technology'},
+{id:'shoes',name:'STEP & STYLE',x:755,y:205,color:'#9a7b9e',item:'Shoes',price:190,desc:'Footwear for every journey'},
+{id:'gift',name:'THE GIFT EDIT',x:850,y:445,color:'#b18a55',item:'Birthday gift',price:110,desc:'Thoughtful finds and beautifully wrapped gifts'},
+{id:'cafe',name:'CAFÉ NOIR',x:525,y:520,color:'#9b765b',item:'Espresso',price:28,desc:'Pause for coffee in the grand atrium'},
+{id:'arcade',name:'PLAYHOUSE',x:245,y:470,color:'#6c9c91',item:'Arcade token',price:20,desc:'A little detour for a little fun'}
 ];
-let player={x:6,y:6},selected=null,time=900,money=650,done=[],last=performance.now(),crowd=1,queue=2,flashUntil=0;
-const iso=(x,y)=>({x:ox+(x-y)*tw/2,y:oy+(x+y)*th/2});
-function polygon(points,fill,stroke='#7d8d8d'){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=1.2;ctx.stroke()}
-function diamond(x,y,z=0){const p=iso(x,y);return [{x:p.x,y:p.y+th/2-z},{x:p.x+tw/2,y:p.y-z},{x:p.x,y:p.y-th/2-z},{x:p.x-tw/2,y:p.y-z}]}
-function draw(){
- ctx.clearRect(0,0,W,H);
- // floor background
- ctx.fillStyle='#b9c5c2';ctx.fillRect(0,0,W,H);
- // soft mall edge
- for(let y=0;y<gridH;y++)for(let x=0;x<gridW;x++){
-  const key=`${x},${y}`,p=iso(x,y);
-  let isWalk=walk.has(key);
-  let fill=isWalk?((x+y)%2?'#d8ded8':'#e3e6df'):'#b8c2bd';
-  if((x===0||y===0||x===12||y===12))fill='#9eaaa6';
-  polygon(diamond(x,y),fill,'#aab5b0');
- }
- // walls and shop blocks at edges
- stores.forEach((s,i)=>{
-   const p=iso(s.x,s.y),h=55;
-   // shop base
-   polygon([{x:p.x-30,y:p.y-8},{x:p.x,y:p.y-24},{x:p.x+30,y:p.y-8},{x:p.x,y:p.y+8}],s.color,'#687b7d');
-   // facade
-   polygon([{x:p.x-30,y:p.y-8},{x:p.x-30,y:p.y-8-h},{x:p.x,y:p.y-24-h},{x:p.x,y:p.y-24}],shade(s.color,-22),'#66787a');
-   polygon([{x:p.x,y:p.y-24},{x:p.x,y:p.y-24-h},{x:p.x+30,y:p.y-8-h},{x:p.x+30,y:p.y-8}],shade(s.color,-8),'#66787a');
-   // awning
-   polygon([{x:p.x-25,y:p.y-15},{x:p.x,y:p.y-28},{x:p.x+25,y:p.y-15},{x:p.x,y:p.y-2}],s.color,'#52686a');
-   ctx.fillStyle='#20313b';ctx.font='bold 11px Arial';ctx.textAlign='center';
-   const label=s.name.length>15?s.name.slice(0,14)+'…':s.name;
-   ctx.fillText(label,p.x,p.y-62);
-   if(s.id==='food'||s.id==='arcade'){ctx.fillStyle='#31434c';ctx.font='10px Arial';ctx.fillText(s.cat,p.x,p.y-48)}
- });
- // central atrium
- let c=iso(6,6);ctx.fillStyle='rgba(111,163,155,.18)';ctx.beginPath();ctx.ellipse(c.x,c.y,82,39,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#547e78';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText('GRAND ATRIUM',c.x,c.y+4);
- // crowd moving dots
- for(let i=0;i<10;i++){
-   let x=3+(i*7%7),y=4+(i*3%5);if(!walk.has(`${x},${y}`))continue;
-   const p=iso(x,y);ctx.fillStyle=['#d07e65','#617fba','#bd9b55','#6a9b87'][i%4];
-   ctx.beginPath();ctx.arc(p.x+(i%3-1)*8,p.y+3,4,0,Math.PI*2);ctx.fill();
- }
- // player
- const pp=iso(player.x,player.y);
- ctx.fillStyle='rgba(20,34,42,.22)';ctx.beginPath();ctx.ellipse(pp.x,pp.y+8,10,5,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#f4c66a';ctx.beginPath();ctx.arc(pp.x,pp.y-8,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#35556a';ctx.fillRect(pp.x-6,pp.y-2,12,15);
- ctx.fillStyle='#fff';ctx.font='bold 10px Arial';ctx.fillText('YOU',pp.x,pp.y+27);
- // compass/legend
- ctx.textAlign='left';ctx.fillStyle='#40545b';ctx.font='12px Arial';ctx.fillText('N ↑',25,30);
- if(selected){const s=stores.find(a=>a.id===selected);if(s){const p=iso(s.x,s.y);ctx.strokeStyle='#f0ad45';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y-15,37,0,Math.PI*2);ctx.stroke()}}
+const targets=['Headphones','T-shirt','Shoes','Birthday gift'];let bought=[],money=650,time=900,last=performance.now(),elapsed=0,selected=null,toastTimer=0;
+const player={x:535,y:355,dir:0,step:0};const visitors=Array.from({length:24},(_,i)=>({x:190+Math.random()*700,y:210+Math.random()*330,a:Math.random()*6.28,s:.25+Math.random()*.55,p:Math.random()*6.28,c:['#d9b98a','#a8c6c2','#c78e83','#b4a9d0'][i%4]}));
+const keys={};window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact()});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function iso(x,y){return {x:550+(x-550)*1.02-(y-350)*.62,y:350+(x-550)*.34+(y-350)*.48}}
+function poly(points,fill,stroke='#ffffff18',lw=1){ctx.beginPath();points.forEach((p,i)=>{const q=iso(p[0],p[1]);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
+function line(a,b,color,w=1){const p=iso(...a),q=iso(...b);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke()}
+function ellipse(x,y,rx,ry,fill){const p=iso(x,y);ctx.beginPath();ctx.ellipse(p.x,p.y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill()}
+function drawStore(s){const p=iso(s.x,s.y);const w=86,h=48;
+ // store shadow and plinth
+ ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(p.x,p.y+23,57,18,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#c7c3b9';ctx.beginPath();ctx.moveTo(p.x-w/2,p.y-8);ctx.lineTo(p.x,p.y+12);ctx.lineTo(p.x+w/2,p.y-8);ctx.lineTo(p.x,p.y-29);ctx.closePath();ctx.fill();
+ // facade
+ ctx.fillStyle=s.color;ctx.beginPath();ctx.moveTo(p.x-w/2,p.y-8);ctx.lineTo(p.x,p.y+12);ctx.lineTo(p.x,p.y-22);ctx.lineTo(p.x-w/2,p.y-42);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#182d3b';ctx.beginPath();ctx.moveTo(p.x,p.y+12);ctx.lineTo(p.x+w/2,p.y-8);ctx.lineTo(p.x+w/2,p.y-42);ctx.lineTo(p.x,p.y-22);ctx.closePath();ctx.fill();
+ // glowing shop window
+ ctx.fillStyle='#f1d7a7';ctx.globalAlpha=.88;ctx.beginPath();ctx.moveTo(p.x-31,p.y-17);ctx.lineTo(p.x-4,p.y-2);ctx.lineTo(p.x-4,p.y-17);ctx.lineTo(p.x-31,p.y-32);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+ ctx.fillStyle='#9bc1c5';ctx.beginPath();ctx.moveTo(p.x+8,p.y-4);ctx.lineTo(p.x+34,p.y-18);ctx.lineTo(p.x+34,p.y-32);ctx.lineTo(p.x+8,p.y-18);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#f5e8cf';ctx.font='700 8px system-ui';ctx.textAlign='center';ctx.fillText(s.name,p.x,p.y-50);
+ ctx.fillStyle='#d9b47a';ctx.font='9px system-ui';ctx.fillText(s.item==='Espresso'||s.item==='Arcade token'?'OPTIONAL':'SHOP',p.x,p.y-38);
+ if(s.item!=='Espresso'&&s.item!=='Arcade token'&&!bought.includes(s.item)){ctx.fillStyle='#f1d39a';ctx.beginPath();ctx.arc(p.x+48,p.y-34,5,0,Math.PI*2);ctx.fill()}
+ if(selected===s){ctx.strokeStyle='#f2d29a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y+4,57,21,0,0,Math.PI*2);ctx.stroke()}
 }
-function shade(hex,amt){let n=parseInt(hex.slice(1),16),r=Math.max(0,Math.min(255,(n>>16)+amt)),g=Math.max(0,Math.min(255,((n>>8)&255)+amt)),b=Math.max(0,Math.min(255,(n&255)+amt));return '#'+(1<<24|r<<16|g<<8|b).toString(16).slice(1)}
-function renderList(){const el=document.getElementById('shoppingList');el.innerHTML='';['Headphones','T-shirt','Shoes','Birthday gift'].forEach((n,i)=>{let d=done.includes(n);let div=document.createElement('div');div.className='item'+(d?' done':'');div.innerHTML=`<span>${d?'✓':'○'} ${n}</span><small>${d?'Collected':'Needed'}</small>`;el.appendChild(div)});document.getElementById('count').textContent=done.length+' / 4';document.getElementById('progress').style.width=(done.length/4*100)+'%'}
-function updateStats(){document.getElementById('timer').textContent=Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0');document.getElementById('money').textContent='AED '+money;document.getElementById('crowd').textContent=crowd<2?'Calm':crowd<3?'Busy':'Crowded'}
-function notice(t){let n=document.getElementById('notice');n.textContent=t;n.classList.add('show');setTimeout(()=>n.classList.remove('show'),1700)}
-function openShop(s){selected=s.id;document.getElementById('shopPanel').style.display='block';document.getElementById('shopName').textContent=s.name;document.getElementById('shopCategory').textContent=s.cat;document.getElementById('shopDesc').textContent=s.desc;document.getElementById('shopOffer').textContent=s.offer;let already=done.includes(s.item);let btn=document.getElementById('buyBtn');btn.textContent=already?'Collected':`Buy ${s.item} · AED ${s.price}`;btn.disabled=already||money<s.price||!['Headphones','T-shirt','Shoes','Birthday gift'].includes(s.item);btn.style.opacity=btn.disabled?.45:1;draw()}
-function buy(){let s=stores.find(a=>a.id===selected);if(!s)return;if(done.includes(s.item)||money<s.price)return;money-=s.price;done.push(s.item);renderList();updateStats();openShop(s);document.getElementById('event').textContent=`You purchased ${s.item} at ${s.name}. Keep an eye on the remaining time and budget.`;notice(s.item+' added to your bag!');if(done.length===4){document.getElementById('event').textContent='Shopping list complete! You can keep exploring until time runs out.'}}
-document.getElementById('buyBtn').onclick=buy;document.getElementById('closeShop').onclick=()=>{selected=null;document.getElementById('shopPanel').style.display='none';draw()};
-function near(s){return Math.abs(player.x-s.x)<=1&&Math.abs(player.y-s.y)<=1}
-function interact(){let s=stores.find(a=>near(a));if(s)openShop(s);else notice('Move closer to a shop to interact.')}
-document.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','W','A','S','D','e','E'].includes(e.key))e.preventDefault();let dx=0,dy=0;if(e.key==='ArrowUp'||e.key.toLowerCase()==='w'){dx=0;dy=-1}if(e.key==='ArrowDown'||e.key.toLowerCase()==='s'){dx=0;dy=1}if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a'){dx=-1;dy=0}if(e.key==='ArrowRight'||e.key.toLowerCase()==='d'){dx=1;dy=0}if(e.key.toLowerCase()==='e'){interact();return}if(dx||dy){let nx=player.x+dx,ny=player.y+dy;if(walk.has(`${nx},${ny}`)){player.x=nx;player.y=ny;draw();let s=stores.find(a=>near(a));if(s)notice('Press E to enter '+s.name)}}});
-canvas.addEventListener('click',e=>{let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;let found=null;for(let s of stores){let p=iso(s.x,s.y);if(Math.hypot(x-p.x,y-(p.y-25))<48){found=s;break}}if(found){if(near(found))openShop(found);else{selected=found.id;notice('Walk closer, then press E to enter '+found.name);draw()}}});
-let lastEvent=0;
-function tick(now){let dt=Math.min((now-last)/1000,.1);last=now;if(time>0){time-=dt;if(time<0)time=0}if(now-lastEvent>18000){lastEvent=now;crowd=Math.min(3,crowd+.35);let events=['A tour group has entered the central atrium. Main corridors are getting busier.','A flash offer has appeared nearby. Check the store fronts.','The food court is attracting more visitors. Expect some congestion.','A few shoppers have left; one corridor is becoming quieter.'];let ev=events[Math.floor(Math.random()*events.length)];document.getElementById('event').textContent=ev;if(crowd>=2.8)notice('The mall is getting crowded!')}
-updateStats();requestAnimationFrame(tick)}
-document.getElementById('reset').onclick=()=>{player={x:6,y:6};time=900;money=650;done=[];crowd=1;selected=null;document.getElementById('shopPanel').style.display='none';document.getElementById('event').textContent='Fresh session started. Your shopping list is waiting.';renderList();updateStats();draw();notice('New session started')};
-renderList();updateStats();draw();requestAnimationFrame(tick);
+function draw(){ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(ox,oy);ctx.scale(scale,scale);
+ // floor slab
+ poly([[70,175],[900,175],[1030,520],[200,520]],'#c5c3b9','#e8ddc8',2);
+ // tile grid
+ for(let x=100;x<1000;x+=42)line([x,180],[x+130,520],'#8d9a9b33',.7);
+ for(let y=190;y<530;y+=28)line([75,y],[900,y],'#8d9a9b30',.7);
+ // glossy atrium inset
+ poly([[365,265],[680,265],[760,420],[445,420]],'#83999a','#d9d1bd',2);
+ poly([[400,280],[660,280],[720,405],[460,405]],'#526d76','#9db1ac',1);
+ // water / light reflections
+ for(let i=0;i<8;i++)line([440+i*29,315],[520+i*29,365],'#d7d6c488',2);
+ // marble walkways
+ poly([[90,300],[360,300],[420,430],[155,430]],'#d9d5ca','#f0e8d8',1);
+ poly([[700,270],[930,270],[980,390],[745,390]],'#d4d0c5','#eee4d2',1);
+ // decorative planting
+ [[145,235],[930,235],[160,485],[940,485]].forEach(([x,y])=>{ellipse(x,y,24,9,'#516e61');ellipse(x,y-7,16,8,'#78977a')});
+ // shop spaces behind
+ stores.forEach(drawStore);
+ // visitor shadows + tiny people
+ visitors.forEach(v=>{v.p+=.012*v.s;v.x+=Math.cos(v.p)*.13*v.s;v.y+=Math.sin(v.p)*.1*v.s;if(v.x<110||v.x>990||v.y<180||v.y>520)v.p+=2;
+ const p=iso(v.x,v.y);ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(p.x,p.y+5,5,2.5,0,0,6.28);ctx.fill();ctx.fillStyle=v.c;ctx.beginPath();ctx.arc(p.x,p.y-3,3,0,6.28);ctx.fill();ctx.fillStyle='#273b48';ctx.fillRect(p.x-3,p.y,6,7)});
+ // player
+ const pp=iso(player.x,player.y);ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(pp.x,pp.y+8,10,4,0,0,6.28);ctx.fill();ctx.fillStyle='#f1d19a';ctx.beginPath();ctx.arc(pp.x,pp.y-8,5,0,6.28);ctx.fill();ctx.fillStyle='#315a70';ctx.beginPath();ctx.roundRect(pp.x-6,pp.y-4,12,15,4);ctx.fill();ctx.fillStyle='#f5e6ce';ctx.fillRect(pp.x-5,pp.y+8,4,6);ctx.fillRect(pp.x+2,pp.y+8,4,6);
+ // waypoint to nearest uncollected store
+ const next=stores.find(s=>targets.includes(s.item)&&!bought.includes(s.item));if(next){const n=iso(next.x,next.y);ctx.strokeStyle='#f1cf8b88';ctx.setLineDash([4,6]);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(pp.x,pp.y);ctx.lineTo(n.x,n.y);ctx.stroke();ctx.setLineDash([])}
+ // atrium columns / architectural accents
+ [[365,245],[690,245],[415,445],[740,445]].forEach(([x,y])=>{const p=iso(x,y);ctx.fillStyle='#e4ddcd';ctx.fillRect(p.x-3,p.y-24,6,25);ctx.fillStyle='#f5e4c4';ctx.fillRect(p.x-6,p.y-26,12,3)});
+ ctx.restore();requestAnimationFrame(draw)}
+function renderTasks(){const el=document.getElementById('tasks');el.innerHTML='';targets.forEach(t=>{const d=document.createElement('div');d.className='task '+(bought.includes(t)?'done':'');d.innerHTML='<span class="check">'+(bought.includes(t)?'✓':'')+'</span><span>'+t+'</span>';el.appendChild(d)});document.getElementById('doneCount').textContent=bought.length+' / 4 collected';document.getElementById('bar').style.width=(bought.length/4*100)+'%'}
+function updateHUD(){document.getElementById('money').textContent='AED '+money;document.getElementById('moneyTop').textContent=money;const m=Math.floor(time/60),s=Math.floor(time%60),t=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');document.getElementById('clock').textContent=t;document.getElementById('clockTop').textContent=t}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.opacity=0,2100)}
+function nearest(){let best=null,dist=1e9;stores.forEach(s=>{const d=Math.hypot(s.x-player.x,s.y-player.y);if(d<dist){best=s;dist=d}});return dist<105?best:null}
+function openStore(s){selected=s;document.getElementById('shopPanel').style.display='block';document.getElementById('shopName').textContent=s.name;document.getElementById('shopDesc').textContent=s.desc+' · '+s.item+' · AED '+s.price;const btn=document.getElementById('buyBtn');btn.textContent=bought.includes(s.item)?'Already collected':s.price>money?'Not enough budget':'Purchase · AED '+s.price;btn.disabled=bought.includes(s.item)||s.price>money;btn.style.opacity=btn.disabled?.5:1}
+function interact(){const s=nearest();if(s)openStore(s);else showToast('Move closer to a storefront to browse.')}
+document.getElementById('buyBtn').onclick=()=>{if(!selected||bought.includes(selected.item)||selected.price>money)return;money-=selected.price;if(targets.includes(selected.item))bought.push(selected.item);showToast(selected.item+' added to your shopping bag');renderTasks();updateHUD();openStore(selected);if(bought.length===4)showToast('Mission complete! You explored the mall and found everything.')};
+document.getElementById('closeShop').onclick=()=>document.getElementById('shopPanel').style.display='none';
+canvas.addEventListener('click',e=>{const r=canvas.getBoundingClientRect(),mx=(e.clientX-r.left-ox)/scale,my=(e.clientY-r.top-oy)/scale;let s=stores.find(s=>{const p=iso(s.x,s.y);return Math.abs(mx-p.x)<65&&Math.abs(my-p.y)<45});if(s){selected=s;openStore(s);showToast('Walk towards the storefront and press E to interact.')}});
+function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;elapsed+=dt;time=Math.max(0,time-dt);let dx=0,dy=0;if(keys.w||keys.arrowup)dy-=1;if(keys.s||keys.arrowdown)dy+=1;if(keys.a||keys.arrowleft)dx-=1;if(keys.d||keys.arrowright)dx+=1;if(dx||dy){const l=Math.hypot(dx,dy);player.x+=dx/l*145*dt;player.y+=dy/l*145*dt;player.x=Math.max(105,Math.min(980,player.x));player.y=Math.max(190,Math.min(515,player.y));player.step+=dt*10}
+ if(Math.floor(elapsed/18)!==Math.floor((elapsed-dt)/18)){const moods=['Mall ambience · lively','Mall ambience · busy','Mall ambience · relaxed'];document.getElementById('mallMood').textContent=moods[Math.floor(elapsed/18)%3];document.getElementById('crowd').textContent=['MODERATE','BUSY','RELAXED'][Math.floor(elapsed/18)%3];document.getElementById('activity').textContent=['ACTIVE','FLASH OFFERS','STEADY'][Math.floor(elapsed/18)%3]}
+ updateHUD();if(time<=0&&bought.length<4)document.getElementById('mallMood').textContent='Session ended';requestAnimationFrame(loop)}
+renderTasks();updateHUD();draw();requestAnimationFrame(loop);
 })();
 </script>
-</body>
-</html>
+</body></html>
