@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dubai Mall — Shopping Rush Prototype</title>
+<style>
+:root{--bg:#101923;--panel:#172432;--panel2:#203244;--ink:#edf4f7;--muted:#9eb0bd;--gold:#f4c66a;--mint:#71d6b2;--red:#ff887e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,system-ui,Segoe UI,Arial,sans-serif}
+header{height:64px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #2a3a49;background:#121e29}
+.brand{display:flex;gap:12px;align-items:center}.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#f4c66a,#c88748);display:grid;place-items:center;color:#18232d;font-weight:900;font-size:18px}
+h1{font-size:16px;margin:0;letter-spacing:.2px}header small{color:var(--muted)}.pill{border:1px solid #3a4d5d;padding:7px 11px;border-radius:30px;color:var(--muted)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;padding:14px;max-width:1600px;margin:auto}
+.game-wrap{min-width:0;background:#152330;border:1px solid #2b3e4e;border-radius:16px;overflow:hidden;position:relative}
+.topbar{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #2b3e4e}.topbar strong{font-size:13px}.topbar span{color:var(--muted);font-size:12px}
+#game{width:100%;height:min(72vh,720px);min-height:470px;display:block;background:#b9c5c2;cursor:crosshair}
+.controls{padding:10px 15px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sidebar{display:flex;flex-direction:column;gap:12px}.card{background:var(--panel);border:1px solid #2b3e4e;border-radius:15px;padding:14px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#a9bdc9;margin:0 0 12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:var(--panel2);padding:10px;border-radius:10px}.stat label{display:block;color:var(--muted);font-size:11px}.stat b{font-size:20px}
+.progress{height:6px;background:#314657;border-radius:10px;overflow:hidden;margin-top:9px}.progress i{display:block;height:100%;background:var(--mint);width:0}
+.list{display:flex;flex-direction:column;gap:8px}.item{display:flex;align-items:center;justify-content:space-between;background:#203244;padding:9px 10px;border-radius:9px}.item.done{opacity:.55;text-decoration:line-through}.item small{color:var(--muted)}
+.event{padding:10px;background:#27384a;border-left:3px solid var(--gold);border-radius:8px;color:#dbe6eb;font-size:12px;min-height:54px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}button{border:0;border-radius:9px;padding:9px 12px;background:#d9ad5d;color:#18232d;font-weight:700;cursor:pointer}button.secondary{background:#2a4052;color:#dce7ed}button:hover{filter:brightness(1.1)}
+#shopPanel{display:none}.shop-title{display:flex;justify-content:space-between;align-items:center}.shop-title b{font-size:15px}.tag{font-size:10px;padding:4px 7px;border-radius:20px;background:#33495b;color:#c5d6df}
+.notice{position:absolute;top:66px;left:50%;transform:translateX(-50%);background:#132330eF;border:1px solid #526a7a;border-radius:10px;padding:9px 14px;pointer-events:none;opacity:0;transition:opacity .2s}.notice.show{opacity:1}
+footer{text-align:center;color:#8195a3;padding:5px 12px 18px;font-size:11px}
+@media(max-width:900px){main{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#game{height:60vh;min-height:420px}}
+@media(max-width:560px){main{padding:8px}.sidebar{display:flex}header{padding:0 12px}.pill{font-size:11px}#game{min-height:390px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">D</div><div><h1>DUBAI MALL · SHOPPING RUSH</h1><small>Isometric simulation · Prototype 0.1</small></div></div><div class="pill">GROUND FLOOR CONCEPT MAP</div></header>
+<main>
+<section class="game-wrap">
+ <div class="topbar"><strong>Explore the mall</strong><span>Click a shop to inspect · Walk with WASD / arrow keys</span></div>
+ <canvas id="game" width="1100" height="760"></canvas>
+ <div class="notice" id="notice"></div>
+ <div class="controls"><span>⌨ WASD / arrows: move · Click a store: inspect · E: interact when nearby</span><span>Map is an original illustrative layout, not an official Dubai Mall plan.</span></div>
+</section>
+<aside class="sidebar">
+ <section class="card"><h2>Shopping session</h2><div class="stats">
+  <div class="stat"><label>Time remaining</label><b id="timer">15:00</b></div>
+  <div class="stat"><label>Budget remaining</label><b id="money">AED 650</b></div>
+  <div class="stat"><label>Items collected</label><b id="count">0 / 4</b></div>
+  <div class="stat"><label>Mall crowd</label><b id="crowd">Calm</b></div>
+ </div><div class="progress"><i id="progress"></i></div></section>
+ <section class="card"><h2>Your shopping list</h2><div class="list" id="shoppingList"></div></section>
+ <section class="card" id="shopPanel"><div class="shop-title"><b id="shopName">Store</b><span class="tag" id="shopCategory">Retail</span></div><p id="shopDesc" style="color:var(--muted);font-size:12px"></p><div id="shopOffer" style="margin:10px 0;color:var(--gold)"></div><div class="actions"><button id="buyBtn">Buy item</button><button class="secondary" id="closeShop">Close</button></div></section>
+ <section class="card"><h2>Mall activity</h2><div class="event" id="event">Welcome! Your mission is to collect four items before the session ends. Explore freely.</div></section>
+ <section class="card"><h2>How to play</h2><div style="color:var(--muted);font-size:12px">Walk through the corridors. Visit stores, compare offers and manage your time. Shops and crowd conditions change as the session progresses.</div><div class="actions" style="margin-top:12px"><button class="secondary" id="reset">Restart session</button></div></section>
+</aside>
+</main>
+<footer>Prototype environment and fictional store names. Not affiliated with or endorsed by Emaar or Dubai Mall.</footer>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const W=1100,H=760,tw=72,th=36,ox=550,oy=115;
+const gridW=13,gridH=13;
+const walk=new Set();
+for(let y=1;y<12;y++)for(let x=1;x<12;x++){
+  if((x>=3&&x<=9)||(y>=4&&y<=8)||(x===2)||(x===10))walk.add(`${x},${y}`);
+}
+const stores=[
+{id:'fashion',name:'Fashion Avenue',cat:'Fashion',x:2,y:3,item:'T-shirt',price:85,desc:'Seasonal styles and a limited-time offer.',offer:'TODAY: 15% off selected styles',color:'#d6a9a0'},
+{id:'tech',name:'Gadget Gallery',cat:'Electronics',x:10,y:3,item:'Headphones',price:220,desc:'Audio, accessories and smart devices.',offer:'A popular model is running low on stock.',color:'#8eb8c8'},
+{id:'shoes',name:'Step & Style',cat:'Footwear',x:2,y:9,item:'Shoes',price:190,desc:'Everyday trainers and premium footwear.',offer:'New sizes have just arrived.',color:'#b9a47a'},
+{id:'gift',name:'The Gift Studio',cat:'Gifts',x:10,y:9,item:'Birthday gift',price:110,desc:'Small gifts, keepsakes and surprises.',offer:'A bundle deal may appear later.',color:'#b9a5d4'},
+{id:'food',name:'Atrium Café',cat:'Food',x:6,y:2,item:'Coffee',price:28,desc:'A place to take a break and watch the mall.',offer:'Queue: '+(2+Math.floor(Math.random()*4))+' people',color:'#c99d70'},
+{id:'arcade',name:'Pixel Arcade',cat:'Entertainment',x:6,y:10,item:'Arcade token',price:20,desc:'A quick game and a chance to win a voucher.',offer:'Try your luck for a shopping voucher.',color:'#8ec69f'}
+];
+let player={x:6,y:6},selected=null,time=900,money=650,done=[],last=performance.now(),crowd=1,queue=2,flashUntil=0;
+const iso=(x,y)=>({x:ox+(x-y)*tw/2,y:oy+(x+y)*th/2});
+function polygon(points,fill,stroke='#7d8d8d'){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=1.2;ctx.stroke()}
+function diamond(x,y,z=0){const p=iso(x,y);return [{x:p.x,y:p.y+th/2-z},{x:p.x+tw/2,y:p.y-z},{x:p.x,y:p.y-th/2-z},{x:p.x-tw/2,y:p.y-z}]}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ // floor background
+ ctx.fillStyle='#b9c5c2';ctx.fillRect(0,0,W,H);
+ // soft mall edge
+ for(let y=0;y<gridH;y++)for(let x=0;x<gridW;x++){
+  const key=`${x},${y}`,p=iso(x,y);
+  let isWalk=walk.has(key);
+  let fill=isWalk?((x+y)%2?'#d8ded8':'#e3e6df'):'#b8c2bd';
+  if((x===0||y===0||x===12||y===12))fill='#9eaaa6';
+  polygon(diamond(x,y),fill,'#aab5b0');
+ }
+ // walls and shop blocks at edges
+ stores.forEach((s,i)=>{
+   const p=iso(s.x,s.y),h=55;
+   // shop base
+   polygon([{x:p.x-30,y:p.y-8},{x:p.x,y:p.y-24},{x:p.x+30,y:p.y-8},{x:p.x,y:p.y+8}],s.color,'#687b7d');
+   // facade
+   polygon([{x:p.x-30,y:p.y-8},{x:p.x-30,y:p.y-8-h},{x:p.x,y:p.y-24-h},{x:p.x,y:p.y-24}],shade(s.color,-22),'#66787a');
+   polygon([{x:p.x,y:p.y-24},{x:p.x,y:p.y-24-h},{x:p.x+30,y:p.y-8-h},{x:p.x+30,y:p.y-8}],shade(s.color,-8),'#66787a');
+   // awning
+   polygon([{x:p.x-25,y:p.y-15},{x:p.x,y:p.y-28},{x:p.x+25,y:p.y-15},{x:p.x,y:p.y-2}],s.color,'#52686a');
+   ctx.fillStyle='#20313b';ctx.font='bold 11px Arial';ctx.textAlign='center';
+   const label=s.name.length>15?s.name.slice(0,14)+'…':s.name;
+   ctx.fillText(label,p.x,p.y-62);
+   if(s.id==='food'||s.id==='arcade'){ctx.fillStyle='#31434c';ctx.font='10px Arial';ctx.fillText(s.cat,p.x,p.y-48)}
+ });
+ // central atrium
+ let c=iso(6,6);ctx.fillStyle='rgba(111,163,155,.18)';ctx.beginPath();ctx.ellipse(c.x,c.y,82,39,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#547e78';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText('GRAND ATRIUM',c.x,c.y+4);
+ // crowd moving dots
+ for(let i=0;i<10;i++){
+   let x=3+(i*7%7),y=4+(i*3%5);if(!walk.has(`${x},${y}`))continue;
+   const p=iso(x,y);ctx.fillStyle=['#d07e65','#617fba','#bd9b55','#6a9b87'][i%4];
+   ctx.beginPath();ctx.arc(p.x+(i%3-1)*8,p.y+3,4,0,Math.PI*2);ctx.fill();
+ }
+ // player
+ const pp=iso(player.x,player.y);
+ ctx.fillStyle='rgba(20,34,42,.22)';ctx.beginPath();ctx.ellipse(pp.x,pp.y+8,10,5,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#f4c66a';ctx.beginPath();ctx.arc(pp.x,pp.y-8,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#35556a';ctx.fillRect(pp.x-6,pp.y-2,12,15);
+ ctx.fillStyle='#fff';ctx.font='bold 10px Arial';ctx.fillText('YOU',pp.x,pp.y+27);
+ // compass/legend
+ ctx.textAlign='left';ctx.fillStyle='#40545b';ctx.font='12px Arial';ctx.fillText('N ↑',25,30);
+ if(selected){const s=stores.find(a=>a.id===selected);if(s){const p=iso(s.x,s.y);ctx.strokeStyle='#f0ad45';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y-15,37,0,Math.PI*2);ctx.stroke()}}
+}
+function shade(hex,amt){let n=parseInt(hex.slice(1),16),r=Math.max(0,Math.min(255,(n>>16)+amt)),g=Math.max(0,Math.min(255,((n>>8)&255)+amt)),b=Math.max(0,Math.min(255,(n&255)+amt));return '#'+(1<<24|r<<16|g<<8|b).toString(16).slice(1)}
+function renderList(){const el=document.getElementById('shoppingList');el.innerHTML='';['Headphones','T-shirt','Shoes','Birthday gift'].forEach((n,i)=>{let d=done.includes(n);let div=document.createElement('div');div.className='item'+(d?' done':'');div.innerHTML=`<span>${d?'✓':'○'} ${n}</span><small>${d?'Collected':'Needed'}</small>`;el.appendChild(div)});document.getElementById('count').textContent=done.length+' / 4';document.getElementById('progress').style.width=(done.length/4*100)+'%'}
+function updateStats(){document.getElementById('timer').textContent=Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0');document.getElementById('money').textContent='AED '+money;document.getElementById('crowd').textContent=crowd<2?'Calm':crowd<3?'Busy':'Crowded'}
+function notice(t){let n=document.getElementById('notice');n.textContent=t;n.classList.add('show');setTimeout(()=>n.classList.remove('show'),1700)}
+function openShop(s){selected=s.id;document.getElementById('shopPanel').style.display='block';document.getElementById('shopName').textContent=s.name;document.getElementById('shopCategory').textContent=s.cat;document.getElementById('shopDesc').textContent=s.desc;document.getElementById('shopOffer').textContent=s.offer;let already=done.includes(s.item);let btn=document.getElementById('buyBtn');btn.textContent=already?'Collected':`Buy ${s.item} · AED ${s.price}`;btn.disabled=already||money<s.price||!['Headphones','T-shirt','Shoes','Birthday gift'].includes(s.item);btn.style.opacity=btn.disabled?.45:1;draw()}
+function buy(){let s=stores.find(a=>a.id===selected);if(!s)return;if(done.includes(s.item)||money<s.price)return;money-=s.price;done.push(s.item);renderList();updateStats();openShop(s);document.getElementById('event').textContent=`You purchased ${s.item} at ${s.name}. Keep an eye on the remaining time and budget.`;notice(s.item+' added to your bag!');if(done.length===4){document.getElementById('event').textContent='Shopping list complete! You can keep exploring until time runs out.'}}
+document.getElementById('buyBtn').onclick=buy;document.getElementById('closeShop').onclick=()=>{selected=null;document.getElementById('shopPanel').style.display='none';draw()};
+function near(s){return Math.abs(player.x-s.x)<=1&&Math.abs(player.y-s.y)<=1}
+function interact(){let s=stores.find(a=>near(a));if(s)openShop(s);else notice('Move closer to a shop to interact.')}
+document.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','W','A','S','D','e','E'].includes(e.key))e.preventDefault();let dx=0,dy=0;if(e.key==='ArrowUp'||e.key.toLowerCase()==='w'){dx=0;dy=-1}if(e.key==='ArrowDown'||e.key.toLowerCase()==='s'){dx=0;dy=1}if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a'){dx=-1;dy=0}if(e.key==='ArrowRight'||e.key.toLowerCase()==='d'){dx=1;dy=0}if(e.key.toLowerCase()==='e'){interact();return}if(dx||dy){let nx=player.x+dx,ny=player.y+dy;if(walk.has(`${nx},${ny}`)){player.x=nx;player.y=ny;draw();let s=stores.find(a=>near(a));if(s)notice('Press E to enter '+s.name)}}});
+canvas.addEventListener('click',e=>{let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;let found=null;for(let s of stores){let p=iso(s.x,s.y);if(Math.hypot(x-p.x,y-(p.y-25))<48){found=s;break}}if(found){if(near(found))openShop(found);else{selected=found.id;notice('Walk closer, then press E to enter '+found.name);draw()}}});
+let lastEvent=0;
+function tick(now){let dt=Math.min((now-last)/1000,.1);last=now;if(time>0){time-=dt;if(time<0)time=0}if(now-lastEvent>18000){lastEvent=now;crowd=Math.min(3,crowd+.35);let events=['A tour group has entered the central atrium. Main corridors are getting busier.','A flash offer has appeared nearby. Check the store fronts.','The food court is attracting more visitors. Expect some congestion.','A few shoppers have left; one corridor is becoming quieter.'];let ev=events[Math.floor(Math.random()*events.length)];document.getElementById('event').textContent=ev;if(crowd>=2.8)notice('The mall is getting crowded!')}
+updateStats();requestAnimationFrame(tick)}
+document.getElementById('reset').onclick=()=>{player={x:6,y:6};time=900;money=650;done=[];crowd=1;selected=null;document.getElementById('shopPanel').style.display='none';document.getElementById('event').textContent='Fresh session started. Your shopping list is waiting.';renderList();updateStats();draw();notice('New session started')};
+renderList();updateStats();draw();requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
