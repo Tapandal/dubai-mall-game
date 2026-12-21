@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Dubai Mall – The Living Mall (v0.4)</title>
+<title>Dubai Mall – The Living Mall (v0.6 mobile)</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b0e16">
 <style>
@@ -1142,7 +1142,7 @@ function renderShop(s){
       <div class="pr">${(it.disc||cp&&!p.boost)?`<s>${fmtAED(it.price)}</s>`:''}${fmtAED(eff)}</div>
       ${(!p.boost&&!sold&&!owned&&it.price>=60&&!it.hagTried)?`<button class="btn ghost" style="padding:6px 10px;font-size:12px" data-act="haggle" data-i="${i}">Haggle</button>`:''}<button class="btn" data-act="buy" data-i="${i}" ${dis?'disabled':''}>${owned?'In bag':sold?'Sold out':'Buy'}</button></div>`;
   });
-  h+=`<div style="text-align:right;margin-top:14px"><button class="btn ghost" data-act="close">Leave shop</button></div>`;
+  h+=`<div style="display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn ghost" data-act="chat">💬 Chat with ${staffOf(s)}</button><button class="btn ghost" data-act="close">Leave shop</button></div>`;
   openModalKeep(h);
 }
 function openModalKeep(h){const b=$('modalBox'),sc=b.scrollTop;b.innerHTML=h;$('modal').classList.add('on');modalOpen=true;b.scrollTop=sc}
@@ -1177,6 +1177,7 @@ function interactables(){
   props.filter(p=>p.t==='escalator').forEach(p=>L.push({k:'esc',x:p.x+p.w/2,y:p.y+p.h+.4,r:1.9,label:'Look at the escalator to Level 1 (locked)'}));
   if(sim.perform)L.push({k:'stage',x:STAGE.x,y:STAGE.y,r:2.9,label:'Watch the performance (10 s)'});
   if(sim.coupon)L.push({k:'coupon',x:sim.coupon.x,y:sim.coupon.y,r:1.7,label:'Take a coupon from the promoter'});
+  ACTS.forEach(a=>L.push({k:'act',a,x:a.x,y:a.y,r:a.r,label:a.label}));
   return L;
 }
 let nearest=null;
@@ -1203,6 +1204,7 @@ function interact(){
     case 'rest':game.rests++;game.restTime+=15;bumpStress(-30);fastForward(15,()=>toast('You feel rested. The mall looks different now.'),'Resting on the lounge…');break;
     case 'esc':Sfx.locked();openModal(`<div style="letter-spacing:.25em;font-size:10px;color:var(--gold)">LEVEL 1</div><h2>Locked for now 🔒</h2><p class="sub" style="font-size:14px;line-height:1.6">You can see shoppers strolling on the upper floor through the glass, but the gate at the top of the escalator is closed. Level 1 opens in a later version of the game. For now the whole mission happens right here on the ground floor.</p><div style="text-align:right"><button class="btn ghost" data-act="close">Back to the mall</button></div>`);break;
     case 'stage':game.culture++;game.restTime+=10;bumpStress(-20);fastForward(10,()=>toast('Lovely music. You feel a little more at home here.'),'Watching the performance…');break;
+    case 'act':o.a.open();break;
     case 'coupon':game.coupon=Math.max(game.coupon,.1);sim.coupon=null;Sfx.coin();toast('Coupon received: 10% off your next purchase.');break;
   }
 }
@@ -1331,7 +1333,7 @@ function renderMenu(){
    <div class="mcard daily" data-daily="1"><b>📅 Daily Challenge · ${dm.icon} ${dm.name}</b><small>Everyone gets the same list today. ${db?'Your best today: '+db+' pts.':'No score yet today.'} Bonus coins for playing.</small></div>
    <div style="letter-spacing:.2em;font-size:10px;color:var(--gold);margin-top:12px">CHOOSE A MISSION</div>
    <div class="mgrid">${DATA.missions.map(m=>`<div class="mcard" data-mission="${m.id}"><b>${m.icon} ${m.name}</b><small>${m.blurb}${profile.best[m.id]?'<br>Best: '+profile.best[m.id]+' pts':''}</small></div>`).join('')}<div class="mcard" data-perks="1"><b>🛍️ Perk shop</b><small>Spend Mall Coins on permanent perks.</small></div></div>
-   <p style="font-size:12px;color:var(--mut);line-height:1.6">${IS_TOUCH?'Drag the left side of the screen to walk · tap ACTION to interact · 🏃 to hurry · 🧭 for the directory.':'WASD / arrows to walk · E to interact · Shift to hurry.'} Beat the clock, outsmart Madame Zara and keep calm.</p>`;
+   <p style="font-size:12px;color:var(--mut);line-height:1.6">${IS_TOUCH?'Drag the left side of the screen to walk · tap ACTION to interact · 🏃 to hurry · 🧭 for the directory.':'WASD / arrows to walk · E to interact · Shift to hurry.'} Beat the clock, outsmart Madame Zara and keep calm. Need a break? Try a café date, the arcade, the Lucky Lounge, snooker, bowling or mini golf. In shops you can chat with the staff.</p>`;
 }
 function briefing(m,seedNum){
   newMission(m,seedNum);game.mode=seedNum?'daily':'free';
@@ -1426,7 +1428,7 @@ function render(){
   bg.blds.forEach(b=>{if(!vis(b.s.x,b.s.y,b.s.x+b.s.w,b.s.y+b.s.h))return;(b.x>=36||b.y>=36?front:[]).push(b);if(!(b.x>=36||b.y>=36))spr(ctx,b.s)});
   bg.trees.forEach(t=>{const p=pt(t.x,t.y);if(!vis(p[0]-40,p[1]-90,p[0]+40,p[1]+12))return;if(t.x>=36||t.y>=36)front.push(t);else spr(ctx,t.s,p[0],p[1])});
   ctx.drawImage(floorC,FLOOR.x0,FLOOR.y0,FLOOR.x1-FLOOR.x0,FLOOR.y1-FLOOR.y0);
-  drawRoute(ctx);
+  drawRoute(ctx);drawActPads(ctx);
   // collect depth-sorted items
   items.length=0;
   stores.forEach((s,i)=>{const p=storeSprs[i];if(vis(p.x,p.y,p.x+p.w,p.y+p.h))items.push({...s.box,draw:g=>{spr(g,p);drawDoor(g,s)}})});
@@ -1450,6 +1452,7 @@ function render(){
       g.strokeStyle='rgba(243,220,162,'+(.5+.4*Math.sin(T*4)).toFixed(2)+')';g.lineWidth=2;g.beginPath();g.ellipse(p[0],p[1]+1,18,8,0,0,7);g.stroke()}})}
   if(!(player.auto&&player.auto.phase==='shop')){const p=pt(player.x,player.y);let bx=player.x,by=player.y;if(player.auto)[bx,by]=clampBox(player.auto.s,bx,by);
     items.push({minX:bx-.25,maxX:bx+.25,minY:by-.25,maxY:by+.25,draw:g=>{drawPerson(g,p[0],p[1],player.look,player.ph,player.moving,player.face,player.alpha);if(player.bubble)drawBubble(g,{bubble:player.bubble,look:player.look,x:player.x,y:player.y},p)}})}
+  pushActSigns(items,vis);
   depthSort(items).forEach(it=>it.draw(ctx));
   // front-side scenery & railings
   front.forEach(f=>{if(f.s&&f.x!==undefined&&f.w){spr(ctx,f.s)}else{const p=pt(f.x,f.y);spr(ctx,f.s,p[0],p[1])}});
@@ -1544,6 +1547,7 @@ function drawMinimap(){
   if(game.rival){const r=game.rival.n;if(!r.hidden){const c=mp(r.x,r.y);mg.fillStyle='#ec408c';mg.beginPath();mg.arc(c[0],c[1],4,0,7);mg.fill();mg.strokeStyle='#fff';mg.lineWidth=1.2;mg.stroke()}}
   if(sim.coupon){const c=mp(sim.coupon.x,sim.coupon.y);mg.fillStyle='#f3dca2';mg.font='14px sans-serif';mg.textAlign='center';mg.fillText('★',c[0],c[1]+4)}
   if(sim.perform){const c=mp(STAGE.x,STAGE.y);mg.fillStyle='#f3dca2';mg.font='13px sans-serif';mg.textAlign='center';mg.fillText('♪',c[0],c[1]+4)}
+  drawActMini();
   const c=mp(player.x,player.y),pu=2+Math.sin(T*6);mg.strokeStyle='rgba(243,220,162,.8)';mg.lineWidth=1.5;mg.beginPath();mg.arc(c[0],c[1],6+pu,0,7);mg.stroke();
   mg.fillStyle='#fff';mg.beginPath();mg.arc(c[0],c[1],3.6,0,7);mg.fill();mg.fillStyle='#d9a63a';mg.beginPath();mg.arc(c[0],c[1],2.2,0,7);mg.fill();
 }
@@ -1600,6 +1604,7 @@ $('modalBox').addEventListener('click',e=>{
   else if(a==='menu'){closeModal();if(game.state==='start')renderMenu()}
   else if(a==='perk'){const p=DATA.perks.find(x=>x.id===b.dataset.id);if(p&&profile.coins>=p.cost&&!hasPerk(p.id)){profile.coins-=p.cost;profile.perks[p.id]=1;saveProfile();Sfx.cash();openPerks()}}
   else if(a==='haggle'&&curShop)startHaggle(curShop,+b.dataset.i);
+  else if(a==='chat'&&curShop)openStaffChat(curShop);
   else if(a==='hoffer')hagOffer();
   else if(a==='hback'&&curShop){hag=null;renderShop(curShop)}
 });
@@ -1690,7 +1695,419 @@ setInterval(()=>{$('tAct').classList.toggle('idle',!(nearest&&game.state==='play
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&game.state==='play'&&!modalOpen&&!paused)key('KeyP')});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('dblclick',e=>e.preventDefault());
-window.__mall={simStep,checkMishaps,updateStress,render,game,sim,player,stores,Sfx,route:()=>route,startGame,keys,endGame,openShop,buy,interact,get nearest(){return nearest}};
+/* ---------- 9. ACTIVITIES: cafe date · arcade · lucky lounge · mini golf ---------- */
+const MG={id:0};
+const mgOn=id=>modalOpen&&MG.id===id;
+function spendTime(sec){game.timeLeft-=sec;if(game.timeLeft<=0){closeModal();endGame('time');return false}return true}
+function addCoins(n){if(n>0){profile.coins+=n;saveProfile()}}
+const dateLook=(()=>{const l=randomLook();l.top='#c0506e';return l})();
+const ACTS=[
+ {id:'date',icon:'☕',name:'Café date',x:10.2,y:30.4,r:1.7,col:'232,119,140',label:'Go on a coffee date (AED 30)',open:()=>openDate()},
+ {id:'lounge',icon:'🎲',name:'Lucky Lounge',x:9,y:16.5,r:1.8,col:'217,179,108',label:'Play cards at the Lucky Lounge (chips only · 30 s)',open:()=>openLounge()},
+ {id:'arcade',icon:'🕹️',name:'Neon Arcade',x:7.6,y:26.6,r:1.8,col:'150,110,255',label:'Play Neon Tap at the arcade (AED 10 · 25 s)',open:()=>openArcade()},
+ {id:'snooker',icon:'🎱',name:'Snooker Club',x:31.5,y:16,r:1.8,col:'60,170,110',label:'Play snooker (AED 15 · 35 s)',open:()=>openSnooker()},
+ {id:'bowling',icon:'🎳',name:'Strike Lanes',x:16.5,y:29,r:1.8,col:'90,150,255',label:'Bowl three frames (AED 20 · 40 s)',open:()=>openBowling()},
+ {id:'golf',icon:'⛳',name:'Mini Golf',x:29.5,y:28.6,r:2.0,col:'90,200,120',label:'Putt a hole of indoor mini golf (AED 15 · 30 s)',open:()=>openGolf()}
+];
+function actHead(a,sub){return `<div style="letter-spacing:.25em;font-size:10px;color:var(--gold)">ACTIVITY</div><h2>${a.icon} ${a.name}</h2>${sub?`<p class="sub">${sub}</p>`:''}`}
+const ACT=id=>ACTS.find(a=>a.id===id);
+function payFor(aed,sec){if(game.budget<aed){toast(`You need ${fmtAED(aed)} for this.`);return false}game.budget-=aed;return spendTime(sec)}
+function finishAct(stress,coins,msg){game.culture++;bumpStress(-stress);addCoins(coins);Sfx.coin();if(msg)toast(msg)}
+/* --- world drawing --- */
+function drawActPads(g){ACTS.forEach(a=>{const pu=.5+.5*Math.sin(T*2+a.x);
+  const P=[pt(a.x-1,a.y-1),pt(a.x+1,a.y-1),pt(a.x+1,a.y+1),pt(a.x-1,a.y+1)];
+  if(a.id==='golf'){poly(g,[pt(a.x-1.6,a.y-1.1),pt(a.x+1.6,a.y-1.1),pt(a.x+1.6,a.y+1.1),pt(a.x-1.6,a.y+1.1)],'#5fae64','rgba(255,255,255,.7)',2);
+    const h=pt(a.x+1,a.y-.5);ell(g,h[0],h[1],6,3,'#1b2a1b');g.strokeStyle='#eee';g.lineWidth=2;g.beginPath();g.moveTo(h[0],h[1]);g.lineTo(h[0],h[1]-34);g.stroke();poly(g,[[h[0],h[1]-34],[h[0]+16,h[1]-29],[h[0],h[1]-24]],'#e8576a');
+    const b=pt(a.x-1,a.y+.4);ell(g,b[0],b[1]-2,3.5,3.5,'#fff')}
+  else poly(g,P,`rgba(${a.col},${(.16+.1*pu).toFixed(2)})`,`rgba(${a.col},${(.55+.35*pu).toFixed(2)})`,2)})}
+function pushActSigns(items,vis){ACTS.forEach(a=>{const p=pt(a.x,a.y);if(!vis(p[0]-80,p[1]-130,p[0]+80,p[1]+20))return;
+  if(a.id==='date'){const q=pt(10.6,30.7);items.push({minX:10.4,maxX:10.8,minY:30.5,maxY:30.9,draw:g=>{drawPerson(g,q[0],q[1],dateLook,0,false,-1,1);g.font='14px "Segoe UI Emoji","Apple Color Emoji",sans-serif';g.textAlign='center';g.fillText('💬',q[0]+2,q[1]-70-3*Math.sin(T*3))}})}
+  const sx=a.id==='date'?a.x-1:a.x-.9,sy=a.id==='date'?a.y-.9:a.y-.9,s=pt(sx,sy);
+  items.push({minX:sx-.1,maxX:sx+.1,minY:sy-.1,maxY:sy+.1,draw:g=>{g.strokeStyle='#8a7550';g.lineWidth=3;g.beginPath();g.moveTo(s[0],s[1]);g.lineTo(s[0],s[1]-70);g.stroke();
+    g.font='700 11px "Segoe UI",sans-serif';const w=Math.max(70,g.measureText(a.name).width+34);rrect(g,s[0]-w/2,s[1]-98,w,26,8);g.fillStyle='rgba(15,19,30,.9)';g.fill();g.strokeStyle=`rgba(${a.col},${(.7+.3*Math.sin(T*3)).toFixed(2)})`;g.lineWidth=2;g.stroke();
+    g.fillStyle='#f3dca2';g.textAlign='left';g.textBaseline='middle';g.font='13px "Segoe UI Emoji","Apple Color Emoji",sans-serif';g.fillText(a.icon,s[0]-w/2+7,s[1]-85);g.font='700 11px "Segoe UI",sans-serif';g.fillText(a.name,s[0]-w/2+26,s[1]-85);g.textBaseline='alphabetic'}})})}
+function drawActMini(){mg.font='13px "Segoe UI Emoji","Apple Color Emoji",sans-serif';mg.textAlign='center';mg.textBaseline='middle';ACTS.forEach(a=>{const c=mp(a.x,a.y);mg.fillText(a.icon,c[0],c[1])});mg.textBaseline='alphabetic'}
+/* --- shared keyboard for minigames --- */
+addEventListener('keydown',e=>{if(!modalOpen||!MG.key||e.repeat&&!MG.repeat)return;if(MG.key(e)){e.preventDefault();e.stopImmediatePropagation()}},true);
+addEventListener('keyup',e=>{if(modalOpen&&MG.keyup)MG.keyup(e)},true);
+function mgStart(key,keyup,repeat){MG.id++;MG.key=key||null;MG.keyup=keyup||null;MG.repeat=!!repeat;return MG.id}
+const onTap=(sel,fn)=>$('modalBox').querySelectorAll(sel).forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();fn(b,e)}));
+
+/* --- 1. CAFE DATE --- */
+const DATE_Q=[
+ {q:'takes a sip. “So, what brings you to the mall today?”',o:[['Tell them about your shopping mission',2,'“A mission? I love that. Tell me everything.”'],['“Honestly? The air conditioning.”',3,'They laugh so hard they nearly spill their latte.'],['Check your phone and shrug',0,'A slightly awkward pause.']]},
+ {q:'asks: “Coffee or tea person?”',o:[['“Cardamom coffee, always.”',3,'“Same! We are going to get along.”'],['“Whatever is cheapest, I have a budget.”',2,'“Respect. A sensible shopper.”'],['Give a ten-minute lecture on bean roasting',1,'They nod politely… for a long time.']]},
+ {q:'points at the fountain. “Ever made a wish in there?”',o:[['“I wished for a parking space once. It worked.”',3,'A big grin. “Mall magic is real.”'],['“Wishes are for people who don’t make lists.”',1,'“Wow. Okay, list person.”'],['“Want to toss one together later?”',2,'“That’s actually really sweet.”']]},
+ {q:'asks: “What’s the best thing you ever bought here?”',o:[['Describe a very soft scarf in loving detail',2,'“I can tell you really love that scarf.”'],['“This coffee, right now, with you.”',3,'They blush and hide behind the cup.'],['“I don’t remember. Probably socks.”',1,'“Socks are underrated, to be fair.”']]},
+ {q:'says: “Quick, a shopper just walked past in a full cape. Rate it.”',o:[['“Ten out of ten, very bold.”',3,'“Finally, someone with taste!”'],['“Too warm for a cape.”',1,'“Fair, but have some fun!”'],['Start your own fashion commentary',2,'You two narrate the crowd like a sports match.']]}
+];
+let openDate=function(){
+  const a=ACT('date');if(!payFor(30,40))return;
+  const nm=pick(['Sam','Alex','Noor','Rami','Layla','Kai','Mira','Omar','Yara','Zayn']);
+  const qs=[...DATE_Q].sort(()=>rnd()-.5).slice(0,3);let i=0,spark=0,last='';
+  const id=mgStart(e=>{const k={Digit1:0,Digit2:1,Digit3:2,Numpad1:0,Numpad2:1,Numpad3:2}[e.code];if(k===undefined)return false;const b=$('modalBox').querySelectorAll('[data-opt]')[k];if(b)choose(+b.dataset.opt);return true});
+  const hearts=()=>'💗'.repeat(Math.round(spark/3))+'🤍'.repeat(3-Math.round(spark/3));
+  function show(){if(MG.id!==id)return;const q=qs[i];
+    openModal(actHead(a,`Two coffees and a little table by Oasis Café. ${nm} is great company.`)+
+     (last?`<p class="sub" style="color:var(--cream);font-style:italic">${last}</p>`:'')+
+     `<div class="pill" style="display:inline-block;margin-bottom:8px">Spark ${hearts()}</div><p style="font-size:15px;line-height:1.5;margin:6px 0 10px"><b style="color:var(--gold2)">${nm}</b> ${q.o?q.q:''}</p>`+
+     q.o.map((o,k)=>`<button class="btn ghost" data-opt="${k}" style="display:block;width:100%;text-align:left;margin:6px 0">${IS_TOUCH?'':`<span class="kbd">${k+1}</span>`}${o[0]}</button>`).join(''));
+    MG.id=id;onTap('[data-opt]',b=>choose(+b.dataset.opt))}
+  function choose(k){if(!mgOn(id))return;const o=qs[i].o[k];spark+=o[1];last=o[2];Sfx.click();i++;if(i<qs.length)show();else end()}
+  function end(){let msg,st,co,tip='';
+    if(spark>=7){st=35;co=10;game.coupon=Math.max(game.coupon,.1);msg=`What a lovely chat! ${nm} slides you a 10% coupon they weren’t going to use.`}
+    else if(spark>=4){st=25;co=5;msg=`A really nice coffee. You and ${nm} swap shopping tips.`}
+    else{st=12;co=2;msg=`A bit awkward, but the coffee was great and ${nm} was kind about it.`}
+    const need=game.list.filter(p=>!hasItem(p));let best=null;stores.forEach(s=>s.items.forEach(it=>{if(need.includes(it.p)&&it.stock>0&&!it.locked){const pr=curPrice(it);if(!best||pr<best.pr)best={s,it,pr}}}));
+    if(best&&spark>=4){best.it.seen={price:best.pr,t:sim.t};tip=`<p class="sub" style="color:var(--cream)">💡 ${nm} mentions that <b style="color:var(--gold2)">${best.s.short}</b> has ${prod(best.it.p).icon} ${prod(best.it.p).name} for about <b style="color:var(--gold2)">${fmtAED(best.pr)}</b>.</p>`}
+    finishAct(st,co);MG.id++;
+    openModal(actHead(a)+`<p class="sub" style="font-style:italic;color:var(--cream)">${last}</p><div class="big" style="font-size:34px;margin:6px 0">${hearts()}</div><p style="margin:8px 0">${msg}</p>${tip}<div class="pillrow"><span class="pill">Stress −${st}</span><span class="pill">🪙 +${co} Mall Coins</span></div><div style="text-align:right"><button class="btn" data-act="close">Back to the mall</button></div>`)}
+  show();
+}
+
+/* --- 2. NEON ARCADE: tap the lit pad --- */
+function openArcade(){
+  const a=ACT('arcade');if(!payFor(10,25))return;
+  const KEYS=['KeyQ','KeyW','KeyE','KeyA','KeyS','KeyD','KeyZ','KeyX','KeyC'],NUM=['Numpad7','Numpad8','Numpad9','Numpad4','Numpad5','Numpad6','Numpad1','Numpad2','Numpad3'];
+  let score=0,miss=0,lit=-1,litT=0,left=15,run=false,lastTs=0,best=profile.arcadeBest||0;
+  const id=mgStart(e=>{if(!run&&(e.code==='Space'||e.code==='Enter')){go();return true}let k=KEYS.indexOf(e.code);if(k<0)k=NUM.indexOf(e.code);if(k<0)return false;hit(k);return true});
+  openModal(actHead(a,`Tap the glowing pad before it fades. 15 seconds. ${IS_TOUCH?'':'Keys: Q W E / A S D / Z X C or the number pad.'}`)+
+   `<div style="display:flex;justify-content:space-between;font-size:14px;margin:6px 0"><span>Score <b id="arS" style="color:var(--gold2)">0</b></span><span>Best ${best}</span><span>⏱ <b id="arT">15.0</b></span></div>
+   <div id="arG" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:330px;margin:10px auto;touch-action:none">${[...Array(9)].map((_,k)=>`<div data-pad="${k}" style="aspect-ratio:1;border-radius:16px;border:2px solid rgba(150,110,255,.5);background:rgba(150,110,255,.08);transition:background .08s,box-shadow .08s;cursor:pointer"></div>`).join('')}</div>
+   <div style="text-align:center"><button class="btn" id="arGo">Start</button> <button class="btn ghost" data-act="close">Leave</button></div>`);
+  MG.id=id;onTap('[data-pad]',b=>hit(+b.dataset.pad));onTap('#arGo',()=>go());
+  const pads=()=>$('modalBox').querySelectorAll('[data-pad]');
+  function paint(){pads().forEach((p,k)=>{const on=k===lit;p.style.background=on?'radial-gradient(circle,#e6d6ff,#9a6bff)':'rgba(150,110,255,.08)';p.style.boxShadow=on?'0 0 22px #9a6bff':'none'})}
+  function next(){let n;do n=Math.floor(rnd()*9);while(n===lit);lit=n;litT=Math.max(.45,1.1-score*.03);paint()}
+  function go(){if(run)return;run=true;const b=$('arGo');if(b)b.style.visibility='hidden';Sfx.click();next();lastTs=performance.now();requestAnimationFrame(loop)}
+  function hit(k){if(!run||!mgOn(id))return;if(k===lit){score++;Sfx.click();next()}else{miss++;score=Math.max(0,score-1);const p=pads()[k];if(p){p.style.background='rgba(232,119,106,.5)';setTimeout(paint,120)}}$('arS').textContent=score}
+  function loop(ts){if(!mgOn(id))return;const dt=Math.min(.1,(ts-lastTs)/1000);lastTs=ts;left-=dt;litT-=dt;if(litT<=0){miss++;next()}
+    const t=$('arT');if(t)t.textContent=Math.max(0,left).toFixed(1);if(left<=0){end();return}requestAnimationFrame(loop)}
+  function end(){run=false;MG.id++;const nb=score>best;if(nb){profile.arcadeBest=score;saveProfile()}const co=Math.floor(score/2);
+    finishAct(15,co);openModal(actHead(a)+`<div class="big">${score}</div><p class="sub">pads hit${nb?' · <b style="color:var(--ok)">new arcade record!</b>':''}</p><div class="pillrow"><span class="pill">Stress −15</span><span class="pill">🪙 +${co} Mall Coins</span></div><div style="text-align:right;display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost" data-act="close">Back to the mall</button><button class="btn" id="arAgain">Play again (AED 10)</button></div>`);
+    onTap('#arAgain',()=>{closeModal();openArcade()})}
+}
+
+/* --- 3. LUCKY LOUNGE: hi-lo with house chips (no real money) --- */
+function openLounge(){
+  const a=ACT('lounge');if(!spendTime(30))return;
+  const RK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],SU=['♠','♥','♦','♣'];
+  let chips=100,bet=10,hands=0,card=draw(),msg='Will the next card be higher or lower?',busy=false;const MAXH=6;
+  function draw(){return {r:Math.floor(rnd()*13),s:Math.floor(rnd()*4)}}
+  const id=mgStart(e=>{const m={ArrowUp:'hi',KeyH:'hi',ArrowDown:'lo',KeyL:'lo',Digit1:10,Digit2:25,Digit3:50}[e.code];if(m===undefined)return false;if(typeof m==='number'){bet=Math.min(m,chips);show()}else guess(m);return true});
+  const cardH=c=>`<div style="display:inline-grid;place-items:center;width:78px;height:108px;border-radius:10px;background:#fbf6ea;color:${c.s===1||c.s===2?'#c0392b':'#1a1a1a'};font:700 30px Georgia;box-shadow:0 6px 16px rgba(0,0,0,.4)">${RK[c.r]}<span style="font-size:26px;margin-top:-18px">${SU[c.s]}</span></div>`;
+  function show(prev){if(MG.id!==id)return;
+    openModal(actHead(a,'House chips only. Chips are play tokens with no money value, and anything you win above 100 turns into a few Mall Coins.')+
+     `<div style="display:flex;justify-content:space-between;font-size:14px"><span>Chips <b style="color:var(--gold2)">${chips}</b></span><span>Hand ${Math.min(hands+1,MAXH)} / ${MAXH}</span></div>
+     <div style="display:flex;gap:16px;justify-content:center;align-items:center;margin:14px 0">${prev?`<div style="opacity:.5">${cardH(prev)}</div>`:''}${cardH(card)}</div>
+     <p style="text-align:center;margin-bottom:8px">${msg}</p>
+     <div style="display:flex;gap:6px;justify-content:center;margin-bottom:10px">${[10,25,50].map((b,k)=>`<button class="btn ${b===bet?'':'ghost'}" data-bet="${b}" ${b>chips?'disabled':''}>${IS_TOUCH?'':`${k+1}·`}Bet ${b}</button>`).join('')}</div>
+     <div style="display:flex;gap:10px;justify-content:center"><button class="btn" data-g="hi" style="min-width:110px">▲ Higher</button><button class="btn" data-g="lo" style="min-width:110px">▼ Lower</button></div>
+     <div style="text-align:right;margin-top:12px"><button class="btn ghost" id="lgOut">Cash out</button></div>`);
+    MG.id=id;onTap('[data-bet]',b=>{if(b.disabled)return;bet=+b.dataset.bet;show(prev)});onTap('[data-g]',b=>guess(b.dataset.g));onTap('#lgOut',()=>end())}
+  function guess(d){if(!mgOn(id)||busy)return;const prev=card;card=draw();hands++;bet=Math.min(bet,chips);
+    if(card.r===prev.r){msg=`Same rank, ${RK[card.r]}. Push, nobody wins.`}
+    else if((card.r>prev.r)===(d==='hi')){chips+=bet;msg=`<b style="color:var(--ok)">You win ${bet} chips!</b>`;Sfx.coin()}
+    else{chips-=bet;msg=`<span style="color:var(--bad)">The house takes ${bet} chips.</span>`}
+    if(chips<=0||hands>=MAXH){busy=true;show(prev);setTimeout(end,900);return}
+    bet=Math.min(bet,chips);show(prev)}
+  function end(){if(!mgOn(id))return;MG.id++;const co=Math.max(0,Math.floor((chips-100)/10));const st=chips>=100?20:8;
+    finishAct(st,co);openModal(actHead(a)+`<div class="big">${chips}</div><p class="sub">chips at the end · started with 100</p><p>${chips>100?'Lucky night! Your extra chips are swapped for Mall Coins.':chips===100?'You broke even. Not bad at all.':'The house won this time, but it was only play chips.'}</p><div class="pillrow"><span class="pill">Stress −${st}</span><span class="pill">🪙 +${co} Mall Coins</span></div><div style="text-align:right"><button class="btn" data-act="close">Back to the mall</button></div>`)}
+  show();
+}
+
+/* --- 4. MINI GOLF: drag back and release (or ←/→ to aim, hold Space for power) --- */
+function openGolf(){
+  const a=ACT('golf');if(!payFor(15,30))return;
+  const W=300,H=420,lay=Math.floor(rnd()*3);
+  const holeP={x:W/2+(lay===1?-70:lay===2?70:0),y:62},start={x:W/2,y:H-60};
+  const walls=[[0,0,W,14],[0,H-14,W,14],[0,0,14,H],[W-14,0,14,H]];
+  if(lay===0)walls.push([70,200,160,16]);if(lay===1)walls.push([14,170,170,16],[120,290,166,16]);if(lay===2)walls.push([116,140,170,16],[14,260,150,16]);
+  const mover={x:40,y:lay===0?120:225,w:70,h:12,ph:0};
+  let ball={...start,vx:0,vy:0},strokes=0,aim=-Math.PI/2,pow=0,charging=false,drag=null,sunk=false,lastTs=0;const MAXS=5,PAR=lay===0?2:3;
+  const id=mgStart(e=>{if(e.code==='ArrowLeft'){aim-=.08;return true}if(e.code==='ArrowRight'){aim+=.08;return true}if(e.code==='Space'){if(!moving()&&!sunk)charging=true;return true}return false},e=>{if(e.code==='Space'&&charging){charging=false;shoot(aim,pow);pow=0}},true);
+  openModal(actHead(a,IS_TOUCH?'Drag back from the ball and let go to putt. Pull further for more power.':'Drag back from the ball and release, or aim with ←/→ and hold Space for power.')+
+   `<div style="display:flex;justify-content:space-between;font-size:14px"><span>Par ${PAR}</span><span>Strokes <b id="gS" style="color:var(--gold2)">0</b> / ${MAXS}</span></div>
+   <canvas id="gC" width="${W*2}" height="${H*2}" style="display:block;width:min(300px,100%,52vh*0.714);aspect-ratio:${W}/${H};margin:8px auto;border-radius:14px;touch-action:none;background:#3f8f4c"></canvas>
+   <div style="text-align:right"><button class="btn ghost" data-act="close">Leave</button></div>`);
+  MG.id=id;const cv=$('gC'),g=cv.getContext('2d');
+  const toLocal=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}};
+  cv.addEventListener('pointerdown',e=>{if(moving()||sunk)return;e.preventDefault();cv.setPointerCapture(e.pointerId);drag=toLocal(e)});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;const p=toLocal(e),dx=ball.x-p.x,dy=ball.y-p.y;if(Math.hypot(dx,dy)>4){aim=Math.atan2(dy,dx);pow=Math.min(1,Math.hypot(dx,dy)/140)}});
+  cv.addEventListener('pointerup',()=>{if(!drag)return;drag=null;if(pow>.05)shoot(aim,pow);pow=0});
+  function moving(){return Math.hypot(ball.vx,ball.vy)>2}
+  function shoot(ang,p){if(sunk||strokes>=MAXS)return;strokes++;const s=80+p*520;ball.vx=Math.cos(ang)*s;ball.vy=Math.sin(ang)*s;Sfx.click();$('gS').textContent=strokes}
+  function rects(){return [...walls,[mover.x,mover.y,mover.w,mover.h]]}
+  function step(dt){mover.ph+=dt;mover.x=14+(W-28-mover.w)*(.5+.5*Math.sin(mover.ph*1.3));
+    if(charging)pow=Math.min(1,pow+dt*.8);
+    const n=4;for(let k=0;k<n;k++){const d=dt/n;ball.x+=ball.vx*d;ball.y+=ball.vy*d;
+      rects().forEach(([rx,ry,rw,rh])=>{const cx=clamp(ball.x,rx,rx+rw),cy=clamp(ball.y,ry,ry+rh),dx=ball.x-cx,dy=ball.y-cy,dd=Math.hypot(dx,dy);
+        if(dd<7){const nx=dd?dx/dd:0,ny=dd?dy/dd:-1;ball.x=cx+nx*7.01;ball.y=cy+ny*7.01;const dot=ball.vx*nx+ball.vy*ny;if(dot<0){ball.vx-=1.8*dot*nx;ball.vy-=1.8*dot*ny}}})}
+    const f=Math.pow(.35,dt);ball.vx*=f;ball.vy*=f;if(!moving()){ball.vx=ball.vy=0}
+    const hd=Math.hypot(ball.x-holeP.x,ball.y-holeP.y),sp=Math.hypot(ball.vx,ball.vy);
+    if(hd<11&&sp<420){sunk=true;ball.x=holeP.x;ball.y=holeP.y;ball.vx=ball.vy=0;Sfx.coin();setTimeout(end,700)}
+    else if(hd<30&&sp<260){ball.vx+=(holeP.x-ball.x)*dt*2;ball.vy+=(holeP.y-ball.y)*dt*2}
+    if(!sunk&&strokes>=MAXS&&!moving()&&!MG.ending){MG.ending=1;setTimeout(end,600)}}
+  function paint(){g.setTransform(2,0,0,2,0,0);g.fillStyle='#3f8f4c';g.fillRect(0,0,W,H);
+    for(let y=0;y<H;y+=28){g.fillStyle=(y/28)%2?'rgba(255,255,255,.035)':'rgba(0,0,0,.035)';g.fillRect(0,y,W,28)}
+    g.fillStyle='#8a6a3e';walls.forEach(r=>g.fillRect(...r));g.fillStyle='#e8576a';g.fillRect(mover.x,mover.y,mover.w,mover.h);g.fillStyle='#fff';for(let i=0;i<mover.w;i+=14)g.fillRect(mover.x+i,mover.y,7,mover.h);
+    g.fillStyle='#132013';g.beginPath();g.arc(holeP.x,holeP.y,10,0,7);g.fill();g.strokeStyle='#eee';g.lineWidth=2;g.beginPath();g.moveTo(holeP.x,holeP.y);g.lineTo(holeP.x,holeP.y-40);g.stroke();g.fillStyle='#f3dca2';g.beginPath();g.moveTo(holeP.x,holeP.y-40);g.lineTo(holeP.x+18,holeP.y-34);g.lineTo(holeP.x,holeP.y-28);g.fill();
+    g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.arc(start.x,start.y,5,0,7);g.fill();
+    if(!sunk&&!moving()&&(drag||charging||!IS_TOUCH)){const L=30+pow*90;g.strokeStyle=`rgba(243,220,162,${drag||charging?.95:.4})`;g.lineWidth=3;g.setLineDash([6,6]);g.beginPath();g.moveTo(ball.x,ball.y);g.lineTo(ball.x+Math.cos(aim)*L,ball.y+Math.sin(aim)*L);g.stroke();g.setLineDash([]);
+      if(pow>0){g.fillStyle='rgba(0,0,0,.4)';g.fillRect(20,H-34,W-40,10);g.fillStyle=pow>.8?'#e8776a':'#f3dca2';g.fillRect(20,H-34,(W-40)*pow,10)}}
+    if(!sunk){g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(ball.x+2,ball.y+3,7,5,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(ball.x,ball.y,7,0,7);g.fill()}}
+  function loop(ts){if(!mgOn(id))return;const dt=lastTs?Math.min(.05,(ts-lastTs)/1000):0;lastTs=ts;step(dt);paint();requestAnimationFrame(loop)}
+  function end(){if(!mgOn(id))return;MG.id++;MG.ending=0;const ok=sunk;let co,st,t;
+    if(ok&&strokes===1){co=20;st=30;t='HOLE IN ONE! ⛳'}else if(ok&&strokes<=PAR){co=10;st=25;t=strokes<PAR?'Birdie!':'Par. Nicely done.'}else if(ok){co=4;st=18;t='In the hole!'}else{co=1;st=10;t='Out of strokes. The windmill wins today.'}
+    finishAct(st,co);openModal(actHead(a)+`<div class="big" style="font-size:34px">${t}</div><p class="sub">${ok?strokes+' stroke'+(strokes>1?'s':'')+' · par '+PAR:'Better luck next time'}</p><div class="pillrow"><span class="pill">Stress −${st}</span><span class="pill">🪙 +${co} Mall Coins</span></div><div style="text-align:right;display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost" data-act="close">Back to the mall</button><button class="btn" id="gAgain">Another hole (AED 15)</button></div>`);
+    onTap('#gAgain',()=>{closeModal();openGolf()})}
+  requestAnimationFrame(loop);
+}
+/* ---------- 10. CHAT: the player writes their own lines, NPCs reply automatically ---------- */
+const CHAT_RULES=[
+ ['bad',/\b(sex|sexy|nude|naked|kiss me|hot body|boobs?|ass|f+u+c+k+|sh[i1]t|b[i1]tch|dick)\b/i],
+ ['rude',/\b(stupid|ugly|idiot|shut up|hate you|boring|dumb|loser|annoying)\b/i],
+ ['bye',/\b(bye|goodbye|see you|gotta go|have to go|later|take care|good night)\b/i],
+ ['ask_out',/\b(dinner|date|go out|number|again sometime|movie|meet again|hang out|insta|instagram)\b/i],
+ ['compliment',/\b(beautiful|pretty|cute|handsome|gorgeous|lovely|amazing|great smile|nice smile|your smile|your eyes|you look|stunning|charming|cool (outfit|style|jacket|shirt|shoes)|love your|like your)\b/i],
+ ['thanks',/\b(thanks|thank you|thx|appreciate)\b/i],
+ ['joke',/\b(haha|lol|lmao|joke|funny|pun|knock knock|hehe)\b/i],
+ ['deal',/\b(discount|deal|cheaper|price|sale|offer|coupon|best price|bargain)\b/i],
+ ['shopping',/\b(gift|present|buy|shopping|list|looking for|recommend|suggest|need)\b/i],
+ ['drink',/\b(coffee|tea|latte|cappuccino|karak|cake|dessert|food|hungry)\b/i],
+ ['mall',/\b(mall|fountain|crowd|busy|shops?|store|escalator)\b/i],
+ ['self',/\b(i am|i'm|im|my job|i work|i like|i love|my favou?rite|i'm from|i live)\b/i],
+ ['hobby',/\b(hobby|hobbies|free time|weekend|music|sport|football|travel|books?|reading|gaming|games|golf|movie)\b/i],
+ ['hello',/\b(hi|hello|hey|salaam|salam|marhaba|good (morning|evening|afternoon)|how are you|how's it going)\b/i],
+ ['question',/\?\s*$/]
+];
+function chatIntent(t){t=t.trim();if(!t)return 'empty';for(const [k,re] of CHAT_RULES)if(re.test(t))return k;return t.split(/\s+/).length<2?'short':'other'}
+const CHAT_LINES={
+ date:{
+  hello:['Hi again! I already like this table, it has a fountain view.','Hey! Sorry, I got distracted by the cake display.','Hello! How’s your mall day going so far?'],
+  compliment:['Oh, stop it… actually, no, keep going. 😄','That’s really sweet. You’re pretty great yourself.','*blushes into the cup* Thank you!','Smooth. Very smooth. I’ll allow it.'],
+  ask_out:['Let’s see how this coffee goes first… but it’s going well. 😊','Maybe! Ask me again after dessert.','I’d like that. Somewhere with less shopping bags though.'],
+  thanks:['Of course! This is nice.','Anytime.'],
+  joke:['Haha! Okay, you’re funny.','That was terrible. I loved it.','I laughed, so you get a point.'],
+  deal:['Ooh, a bargain hunter. I respect it.','My tip: unexplored shops sometimes hide the best prices.'],
+  shopping:['Tell me what’s on your list, I love a mission.','A gift? You’re thoughtful. That’s a good sign.'],
+  drink:['This cardamom latte is honestly perfect.','Should we split a slice of date cake?','I’m a karak tea person, no regrets.'],
+  mall:['This mall is huge. I still get lost near the escalators.','The fountain at night is my favourite thing here.'],
+  self:['I like that about you. Tell me more!','Really? That’s so interesting.','Ha, we have more in common than I thought.'],
+  hobby:['I play mini golf here on weekends. Badly, but with style.','Music, books, people-watching in malls… the usual.','We should try the arcade sometime. I’m very competitive.'],
+  question:['Hmm, good question. Let me think… yes!','Honestly? I’d say yes.','You ask the best questions.'],
+  short:['Ha, a person of few words.','Mm-hmm? Go on…'],
+  other:['I like how you think.','Ha, really?','That’s a fun way to put it.','Okay, now I’m curious. Go on.'],
+  rude:['Oof. That was a bit harsh.','Let’s keep it kind, okay?'],
+  bad:['Let’s keep things friendly, okay? 🙂','Whoa, slow down. Coffee first, remember?'],
+  bye:['This was lovely. Good luck with your shopping!','Bye! Don’t let Madame Zara win.'],
+  empty:['…? Did you mean to say something?']
+ },
+ shop:{
+  hello:['Welcome to {S}! How can I help you today?','Hello! Looking for anything special at {S}?','Hi there! Great to see you at {S}.'],
+  compliment:['Ha, thank you! You’ve made my shift.','That’s very kind. Now, can I tempt you with something?','You’re sweet. I’m on the clock though! 😄','Flattery will get you… a very good recommendation.'],
+  ask_out:['Ha! I’m flattered, but I’m working. Can I interest you in a gift instead?','That’s sweet, but I keep it professional on shift. 😊','Nice try! My manager is watching.'],
+  thanks:['My pleasure!','Anytime. Come back soon!'],
+  joke:['Haha, good one!','Okay, you’re my favourite customer today.','I’m stealing that joke for my coworkers.'],
+  deal:['Let me see what I can do…','Prices are set, but kindness gets noticed here.','Check the sale tags, and you could also try haggling on the bigger items.'],
+  shopping:['For {L}? You’re in the right place.','Honestly, the {I} is our most popular one this week.','If it’s a gift, I’d go with the {I}.'],
+  drink:['Oasis Café does a great karak if you need a break.','No drinks near the displays, sorry!'],
+  mall:['It gets really busy here in the evening.','Tip: the lounge sofas are the quietest place in the mall.'],
+  self:['Oh, nice! That’s great.','Ha, I can see that.'],
+  hobby:['I love that! I mostly do mini golf on weekends.','Same, honestly.'],
+  question:['Good question! Yes, I think so.','Let me check… yes, we can do that.','Hmm, I’d say yes.'],
+  short:['Sorry, could you say a bit more?','Mm? How can I help?'],
+  other:['Ha, I see!','Okay! Anything I can help you find?','Interesting! Let me know if you want to see anything.'],
+  rude:['Let’s keep it polite, please.','I’m only trying to help.'],
+  bad:['I’d like to keep this professional, thank you.','Let’s keep it friendly, please.'],
+  bye:['Thanks for stopping by {S}!','Have a lovely day!'],
+  empty:['Sorry, I didn’t catch that.']
+ }
+};
+const WARM={hello:1,compliment:2,ask_out:1,thanks:1,joke:2,deal:0,shopping:1,drink:1,mall:1,self:2,hobby:2,question:1,short:0,other:1,rude:-3,bad:-4,bye:0,empty:0};
+function chatReply(kind,intent,ctx,used){const pool=CHAT_LINES[kind][intent]||CHAT_LINES[kind].other;let opts=pool.filter(l=>!used.has(l));if(!opts.length)opts=pool;const l=pick(opts);used.add(l);
+  return l.replace(/\{S\}/g,ctx.S||'the shop').replace(/\{I\}/g,ctx.I||'gift set').replace(/\{L\}/g,ctx.L||'that')}
+const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Generic chat window. opts:{kind,head,who,opener,ideas[],turns,secPerMsg,ctx,onEnd(warmth,count,endedBy),backLabel} */
+function openChat(o){
+  const log=[{me:false,t:o.opener}],used=new Set();let warmth=0,count=0,last='',done=false;const id=mgStart(null);
+  function bubble(m){return `<div style="display:flex;justify-content:${m.me?'flex-end':'flex-start'};margin:6px 0"><div style="max-width:80%;padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.4;${m.me?'background:linear-gradient(#e6c47e,#c79a49);color:#1c1405;border-bottom-right-radius:4px':'background:rgba(255,255,255,.08);border:1px solid var(--line);border-bottom-left-radius:4px'}">${m.me?'':`<b style="color:var(--gold2);font-size:11px;display:block">${escH(o.who)}</b>`}${escH(m.t)}</div></div>`}
+  function meter(){const n=clamp(Math.round(warmth/3),0,5);return (o.kind==='date'?'💗':'😊').repeat(n)+'·'.repeat(5-n)}
+  function show(){if(MG.id!==id)return;const left=o.turns-count;
+    openModal(o.head+`<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:4px"><span>${o.kind==='date'?'Spark':'Rapport'} <span style="letter-spacing:2px">${meter()}</span></span><span>${left} message${left===1?'':'s'} left · ${o.secPerMsg}s each</span></div>
+      <div id="chLog" style="max-height:min(38vh,300px);overflow:auto;padding:6px 2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);touch-action:pan-y">${log.map(bubble).join('')}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 6px">${o.ideas.map(t=>`<button class="pill" data-idea="${escH(t)}" style="background:transparent;cursor:pointer;font-family:inherit">${escH(t)}</button>`).join('')}</div>
+      <form id="chForm" style="display:flex;gap:8px" autocomplete="off"><input id="chIn" maxlength="140" placeholder="Write your own line…" style="flex:1;min-width:0;font:16px inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--gold);background:rgba(0,0,0,.35);color:var(--cream);user-select:text;-webkit-user-select:text;touch-action:manipulation" ${left<=0||done?'disabled':''}><button class="btn" type="submit" ${left<=0||done?'disabled':''}>Send</button></form>
+      <div style="text-align:right;margin-top:10px"><button class="btn ghost" id="chEnd">${escH(o.backLabel||'Finish')}</button></div>`);
+    MG.id=id;const lg=$('chLog');lg.scrollTop=lg.scrollHeight;
+    $('chForm').addEventListener('submit',e=>{e.preventDefault();send($('chIn').value)});
+    $('modalBox').querySelectorAll('[data-idea]').forEach(b=>b.addEventListener('click',()=>{const i=$('chIn');if(!i||i.disabled)return;i.value=b.dataset.idea;i.focus()}));
+    $('chEnd').addEventListener('click',()=>finish('player'));
+    const inp=$('chIn');if(inp&&!IS_TOUCH&&!inp.disabled)inp.focus();}
+  function send(txt){txt=String(txt||'').trim().slice(0,140);if(!txt||done||!mgOn(id)||count>=o.turns)return;
+    if(!spendTime(o.secPerMsg))return;count++;log.push({me:true,t:txt});
+    let it=chatIntent(txt);if(it===last&&(it==='compliment'||it==='ask_out'))warmth-=1; // repeating the same line loses its charm
+    warmth+=WARM[it]||0;last=it;Sfx.click();
+    const r=chatReply(o.kind,it,o.ctx,used);show();
+    const lg=$('chLog');if(lg){lg.insertAdjacentHTML('beforeend',`<div id="chTyping" style="font-size:12px;color:var(--mut);margin:4px 0">${escH(o.who)} is typing…</div>`);lg.scrollTop=lg.scrollHeight}
+    setTimeout(()=>{if(!mgOn(id))return;log.push({me:false,t:r});
+      if(it==='bye'||(o.kind==='shop'&&it==='bad')){done=true;show();setTimeout(()=>finish(it),900);return}
+      show();if(count>=o.turns)setTimeout(()=>finish('turns'),1100)},650+Math.min(900,r.length*12));}
+  function finish(by){if(!mgOn(id))return;MG.id++;o.onEnd(warmth,count,by)}
+  show();
+}
+/* chat input must not trigger game hotkeys (P pauses, Space haggles, etc.) */
+addEventListener('keydown',e=>{const t=e.target;if(t&&t.tagName==='INPUT'){if(e.code!=='Escape')e.stopImmediatePropagation()}},true);
+
+/* --- Café date, player-led --- */
+openDate=function(){
+  const a=ACT('date');if(!payFor(30,10))return;
+  const nm=pick(['Sam','Alex','Noor','Rami','Layla','Kai','Mira','Omar','Yara','Zayn']);
+  openChat({kind:'date',who:nm,turns:6,secPerMsg:5,ctx:{},backLabel:'Say goodbye',
+    head:actHead(a,`Two coffees and a little table by Oasis Café. You lead the conversation with ${escH(nm)}: write whatever you like and they’ll answer. Keep it kind and fun.`),
+    opener:pick([`Hi! I’m ${nm}. I got us two cardamom lattes, hope that’s okay.`,`Hey, you made it! I’m ${nm}. This mall is a maze, right?`,`Hi! ${nm}. I saved us the table with the fountain view.`]),
+    ideas:['Hi! How’s your day going?','You have a great smile','Coffee or tea person?','What do you do for fun?','Want to try mini golf later?'],
+    onEnd:(w,n)=>{let msg,st,co;
+      if(w>=9){st=35;co=10;game.coupon=Math.max(game.coupon,.1);msg=`${nm} had a wonderful time and slides you a 10% coupon they weren’t going to use. 💗`}
+      else if(w>=4){st=25;co=5;msg=`A really nice coffee. You and ${nm} swap shopping tips.`}
+      else if(w>=0){st=12;co=2;msg=`A bit quiet, but the coffee was great and ${nm} was kind about it.`}
+      else{st=0;co=0;msg=`That didn’t go so well. ${nm} politely finishes their coffee and heads off.`}
+      let tip='';const need=game.list.filter(p=>!hasItem(p));let best=null;stores.forEach(s=>s.items.forEach(it=>{if(need.includes(it.p)&&it.stock>0&&!it.locked){const pr=curPrice(it);if(!best||pr<best.pr)best={s,it,pr}}}));
+      if(best&&w>=4){best.it.seen={price:best.pr,t:sim.t};tip=`<p class="sub" style="color:var(--cream)">💡 ${escH(nm)} mentions that <b style="color:var(--gold2)">${best.s.short}</b> has ${prod(best.it.p).icon} ${prod(best.it.p).name} for about <b style="color:var(--gold2)">${fmtAED(best.pr)}</b>.</p>`}
+      if(w>=0)finishAct(st,co);
+      openModal(actHead(a)+`<p style="margin:8px 0;font-size:15px">${escH(msg)}</p>${tip}<div class="pillrow"><span class="pill">${n} message${n===1?'':'s'}</span><span class="pill">Stress −${st}</span><span class="pill">🪙 +${co} Mall Coins</span></div><div style="text-align:right"><button class="btn" data-act="close">Back to the mall</button></div>`)}});
+};
+
+/* --- Shop staff chat, player-led --- */
+const STAFF=['Hana','Ravi','Leila','Marco','Aisha','Tom','Sofia','Karim','Mei','Daniel','Fatima','Jon'];
+function staffOf(s){if(!s.staff)s.staff=STAFF[(stores.indexOf(s)*5+3)%STAFF.length];return s.staff}
+function openStaffChat(s){
+  const nm=staffOf(s),need=s.items.filter(it=>game.list.includes(it.p)&&!hasItem(it.p)&&it.stock>0),feat=need[0]||s.items.find(it=>it.stock>0)||s.items[0];
+  openChat({kind:'shop',who:nm+' · '+s.short,turns:4,secPerMsg:4,backLabel:'Back to the shop',
+    ctx:{S:s.short,I:feat?prod(feat.p).name.toLowerCase():'',L:need[0]?prod(need[0].p).name.toLowerCase():'that'},
+    head:`<div style="letter-spacing:.25em;font-size:10px;color:var(--gold)">${s.tag.toUpperCase()}</div><h2>💬 Chat with ${escH(nm)}</h2><p class="sub">You start the conversation. Friendly charm can earn a small courtesy discount, but rudeness won’t.</p>`,
+    opener:pick([`Hi, welcome to ${s.short}! I’m ${nm}.`,`Hello! I’m ${nm}. Let me know if you need anything.`]),
+    ideas:['Hi! How’s your shift going?','Love your style!','Any deals today?','I need a gift, any ideas?','Are you free for coffee later?'],
+    onEnd:(w)=>{if(!curShop||curShop!==s){closeModal();return}
+      let note='';
+      if(w>=6&&!s.charmed&&feat){s.charmed=1;feat.hag=Math.max(feat.hag||0,.05);note=`${nm} quietly takes 5% off the ${prod(feat.p).name} for you. 😊`;bumpStress(-10);Sfx.coin()}
+      else if(w<0){note=`${nm} is a little cooler with you now.`;bumpStress(5)}
+      else if(w>=3){note=`${nm} enjoyed the chat.`;bumpStress(-5)}
+      renderShop(s);if(note)toast(note)}});
+}
+/* ---------- 12. CUE & LANE GAMES: snooker and bowling (player aims and sets power) ---------- */
+function ballHit(a,b,e){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=a.r+b.r;if(d>=min||d===0)return false;
+  const nx=dx/d,ny=dy/d,ia=1/(a.m||1),ib=1/(b.m||1),ov=(min-d)/(ia+ib);a.x-=nx*ov*ia;a.y-=ny*ov*ia;b.x+=nx*ov*ib;b.y+=ny*ov*ib;
+  const vr=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(vr>=0)return true;const j=-(1+e)*vr/(ia+ib);a.vx-=j*nx*ia;a.vy-=j*ny*ia;b.vx+=j*nx*ib;b.vy+=j*ny*ib;return true}
+/* Drag-back-and-release aiming on a canvas + keyboard (←/→ aim, hold Space for power). */
+function aimCtl(cv,W,H,getBall,canShoot,shoot,maxDrag){
+  const st={aim:-Math.PI/2,pow:0,drag:false,charging:false};
+  const loc=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}};
+  cv.addEventListener('pointerdown',e=>{if(!canShoot())return;e.preventDefault();cv.setPointerCapture(e.pointerId);st.drag=true;st.pow=0});
+  cv.addEventListener('pointermove',e=>{if(!st.drag)return;const p=loc(e),b=getBall(),dx=b.x-p.x,dy=b.y-p.y;if(Math.hypot(dx,dy)>4){st.aim=Math.atan2(dy,dx);st.pow=Math.min(1,Math.hypot(dx,dy)/(maxDrag||140))}});
+  const up=()=>{if(!st.drag)return;st.drag=false;if(st.pow>.05&&canShoot())shoot(st.aim,st.pow);st.pow=0};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{st.drag=false;st.pow=0});
+  st.key=e=>{if(e.code==='ArrowLeft'){st.aim-=.05;return true}if(e.code==='ArrowRight'){st.aim+=.05;return true}if(e.code==='Space'){if(canShoot())st.charging=true;return true}return false};
+  st.keyup=e=>{if(e.code==='Space'&&st.charging){st.charging=false;if(canShoot())shoot(st.aim,Math.max(.08,st.pow));st.pow=0}};
+  st.tick=dt=>{if(st.charging)st.pow=Math.min(1,st.pow+dt*.75)};
+  st.draw=(g,b,len)=>{if(!canShoot())return;const act=st.drag||st.charging,L=(len||40)+st.pow*90;
+    g.strokeStyle=`rgba(243,220,162,${act?.95:.45})`;g.lineWidth=2.5;g.setLineDash([6,6]);g.beginPath();g.moveTo(b.x,b.y);g.lineTo(b.x+Math.cos(st.aim)*L,b.y+Math.sin(st.aim)*L);g.stroke();g.setLineDash([]);
+    if(act){g.strokeStyle='#c8a26a';g.lineWidth=4;const bk=b.r+6+st.pow*40;g.beginPath();g.moveTo(b.x-Math.cos(st.aim)*bk,b.y-Math.sin(st.aim)*bk);g.lineTo(b.x-Math.cos(st.aim)*(bk+90),b.y-Math.sin(st.aim)*(bk+90));g.stroke()}
+    if(st.pow>0){g.fillStyle='rgba(0,0,0,.5)';g.fillRect(16,H-22,W-32,8);g.fillStyle=st.pow>.8?'#e8776a':'#f3dca2';g.fillRect(16,H-22,(W-32)*st.pow,8)}};
+  return st}
+const cvStyle=(W,H)=>`display:block;width:min(${W}px,100%,calc(54vh * ${(W/H).toFixed(3)}));width:min(${W}px,100%,calc(54dvh * ${(W/H).toFixed(3)}));aspect-ratio:${W}/${H};margin:8px auto;border-radius:12px;touch-action:none`;
+
+/* --- SNOOKER: pot the reds in 8 shots --- */
+function openSnooker(){
+  const a=ACT('snooker');if(!payFor(15,35))return;
+  const W=300,H=520,C=18,PR=13,BR=8,SHOTS=8;
+  const pockets=[[C,C],[W-C,C],[C,H/2],[W-C,H/2],[C,H-C],[W-C,H-C]];
+  const cue={x:W/2,y:H-110,vx:0,vy:0,r:BR,m:1,cue:1,in:false};
+  const reds=[];[[0,0],[-1,1],[1,1],[-2,2],[0,2],[2,2]].forEach(([c,r])=>reds.push({x:W/2+c*(BR+.6),y:150-r*(BR*1.75),vx:0,vy:0,r:BR,m:1,in:false}));
+  const balls=[cue,...reds];let shots=0,potted=0,fouls=0,msg='Drag back from the white ball and let go to strike it.',lastTs=0,ending=false,shotPotted=0;
+  const id=mgStart(e=>ctl.key(e),e=>ctl.keyup(e),true);
+  openModal(actHead(a,IS_TOUCH?'Pot the red balls. Drag back from the white ball and let go. Pull further for more power.':'Pot the red balls. Drag back from the white ball and release, or aim with ←/→ and hold Space for power.')+
+   `<div style="display:flex;justify-content:space-between;font-size:14px"><span>Potted <b id="snP" style="color:var(--gold2)">0</b> / 6</span><span>Shots <b id="snS" style="color:var(--gold2)">0</b> / ${SHOTS}</span></div>
+   <canvas id="snC" width="${W*2}" height="${H*2}" style="${cvStyle(W,H)}"></canvas><p class="sub" id="snM" style="text-align:center;margin:0">${msg}</p>
+   <div style="text-align:right"><button class="btn ghost" data-act="close">Leave</button></div>`);
+  MG.id=id;const cv=$('snC'),g=cv.getContext('2d');
+  const still=()=>balls.every(b=>b.in||Math.hypot(b.vx,b.vy)<3);
+  const ctl=aimCtl(cv,W,H,()=>cue,()=>still()&&!cue.in&&shots<SHOTS&&!ending&&mgOn(id),(ang,p)=>{shots++;shotPotted=0;const s=120+p*900;cue.vx=Math.cos(ang)*s;cue.vy=Math.sin(ang)*s;Sfx.click();$('snS').textContent=shots;setM('')},160);
+  function setM(t){msg=t;const m=$('snM');if(m)m.innerHTML=t}
+  function step(dt){ctl.tick(dt);const n=6,d=dt/n;
+    for(let k=0;k<n;k++){balls.forEach(b=>{if(b.in)return;b.x+=b.vx*d;b.y+=b.vy*d;
+        if(b.x<C+b.r){b.x=C+b.r;b.vx=Math.abs(b.vx)*.8}if(b.x>W-C-b.r){b.x=W-C-b.r;b.vx=-Math.abs(b.vx)*.8}
+        if(b.y<C+b.r){b.y=C+b.r;b.vy=Math.abs(b.vy)*.8}if(b.y>H-C-b.r){b.y=H-C-b.r;b.vy=-Math.abs(b.vy)*.8}
+        for(const [px,py] of pockets)if(Math.hypot(b.x-px,b.y-py)<PR+1){b.in=true;b.vx=b.vy=0;if(b.cue){fouls++;setM('<span style="color:var(--bad)">Foul! The white went in. It’s back on the table.</span>')}else{potted++;shotPotted++;$('snP').textContent=potted;Sfx.coin()}break}});
+      for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++)if(!balls[i].in&&!balls[j].in)ballHit(balls[i],balls[j],.94)}
+    const f=Math.pow(.42,dt);balls.forEach(b=>{b.vx*=f;b.vy*=f;if(Math.hypot(b.vx,b.vy)<3){b.vx=b.vy=0}});
+    if(cue.in&&still()){cue.in=false;cue.x=W/2;cue.y=H-110;balls.slice(1).forEach(b=>{if(!b.in&&Math.hypot(b.x-cue.x,b.y-cue.y)<2*BR+2)cue.x+=3*BR})}
+    if(!ending&&still()&&(potted>=6||shots>=SHOTS)){ending=true;setTimeout(end,700)}}
+  function paint(){g.setTransform(2,0,0,2,0,0);g.fillStyle='#5a3a22';g.fillRect(0,0,W,H);g.fillStyle='#1f7a45';g.fillRect(C-6,C-6,W-2*C+12,H-2*C+12);
+    g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=1;g.beginPath();g.moveTo(C,H-150);g.lineTo(W-C,H-150);g.stroke();g.beginPath();g.arc(W/2,H-150,40,0,Math.PI);g.stroke();
+    pockets.forEach(([x,y])=>{g.fillStyle='#0b0b0b';g.beginPath();g.arc(x,y,PR,0,7);g.fill()});
+    balls.forEach(b=>{if(b.in)return;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.arc(b.x+1.5,b.y+2,b.r,0,7);g.fill();g.fillStyle=b.cue?'#f8f4ea':'#c62a2a';g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fill();g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.arc(b.x-2.5,b.y-2.5,2.2,0,7);g.fill()});
+    if(!cue.in)ctl.draw(g,cue,60)}
+  function loop(ts){if(!mgOn(id))return;const dt=lastTs?Math.min(.033,(ts-lastTs)/1000):0;lastTs=ts;step(dt);paint();requestAnimationFrame(loop)}
+  function end(){if(!mgOn(id))return;MG.id++;const co=potted*3+(potted>=6?6:0),st=10+potted*4;
+    finishAct(st,co);openModal(actHead(a)+`<div class="big">${potted} / 6</div><p class="sub">reds potted in ${shots} shot${shots===1?'':'s'}${fouls?` · ${fouls} foul${fouls>1?'s':''}`:''}</p><p>${potted>=6?'Table cleared. Proper snooker star!':potted>=3?'Nice potting!':'Tricky table. The more you play, the better your angles get.'}</p><div class="pillrow"><span class="pill">Stress −${st}</span><span class="pill">🪙 +${co} Mall Coins</span></div><div style="text-align:right;display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost" data-act="close">Back to the mall</button><button class="btn" id="snAgain">Rack again (AED 15)</button></div>`);
+    onTap('#snAgain',()=>{closeModal();openSnooker()})}
+  requestAnimationFrame(loop);
+}
+
+/* --- BOWLING: 3 frames, 2 rolls each --- */
+function openBowling(){
+  const a=ACT('bowling');if(!payFor(20,40))return;
+  const W=240,H=560,L0=44,L1=196,BR=11,PINR=6.5,FR=3;
+  let frame=0,roll=0,frames=[],pins=[],ball,rolling=false,rollT=0,ending=false,lastTs=0,bx=W/2;
+  function rack(){pins=[];const hx=W/2,hy=120;for(let r=0;r<4;r++)for(let c=0;c<=r;c++)pins.push({x:hx+(c-r/2)*20,y:hy-r*17,ox:hx+(c-r/2)*20,oy:hy-r*17,vx:0,vy:0,r:PINR,m:1,down:false,gone:false})}
+  function place(){ball={x:bx,y:H-60,vx:0,vy:0,r:BR,m:6,gut:false};rolling=false}
+  rack();place();
+  const id=mgStart(e=>{if(!rolling&&(e.code==='KeyA'||e.code==='KeyD')){bx=clamp(bx+(e.code==='KeyA'?-6:6),L0+BR,L1-BR);ball.x=bx;return true}return ctl.key(e)},e=>ctl.keyup(e),true);
+  openModal(actHead(a,IS_TOUCH?'Slide the ball with ◀ ▶, then drag back from it and let go to bowl. Your angle and power decide where it goes.':'Move with ◀ ▶ (or A/D), then drag back from the ball and release, or aim with ←/→ and hold Space for power.')+
+   `<div id="bwSc" style="display:flex;gap:6px;justify-content:center;font-size:13px;margin-bottom:4px"></div>
+   <canvas id="bwC" width="${W*2}" height="${H*2}" style="${cvStyle(W,H)}"></canvas>
+   <div style="display:flex;gap:10px;justify-content:center;align-items:center"><button class="btn ghost" id="bwL" style="min-width:64px">◀</button><span class="sub" id="bwM" style="margin:0;min-width:120px;text-align:center">Frame 1 · roll 1</span><button class="btn ghost" id="bwR" style="min-width:64px">▶</button></div>
+   <div style="text-align:right;margin-top:8px"><button class="btn ghost" data-act="close">Leave</button></div>`);
+  MG.id=id;const cv=$('bwC'),g=cv.getContext('2d');
+  const move=d=>{if(rolling||ending)return;bx=clamp(bx+d,L0+BR,L1-BR);ball.x=bx};
+  ['bwL','bwR'].forEach((b,k)=>{let t=null;const el=$(b);el.addEventListener('pointerdown',e=>{e.preventDefault();move(k?8:-8);t=setInterval(()=>move(k?4:-4),60)});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>clearInterval(t)))});
+  const ctl=aimCtl(cv,W,H,()=>ball,()=>!rolling&&!ending&&mgOn(id),(ang,p)=>{ang=clamp(ang,-Math.PI/2-.35,-Math.PI/2+.35);const s=260+p*620;ball.vx=Math.cos(ang)*s;ball.vy=Math.sin(ang)*s;rolling=true;rollT=0;Sfx.click()},170);
+  function scoreRow(){let h='';for(let f=0;f<FR;f++){const r=frames[f]||[];const a1=r[0],a2=r[1];const s1=a1===undefined?'':a1===10?'X':a1||'–',s2=a2===undefined?'':a1+a2===10&&a1!==10?'/':a2||'–';
+      h+=`<span class="pill" style="${f===frame&&!ending?'border-color:var(--gold)':''}">F${f+1} <b style="color:var(--gold2)">${s1} ${s2}</b></span>`}
+    h+=`<span class="pill">Total <b style="color:var(--gold2)">${total()}</b></span>`;$('bwSc').innerHTML=h}
+  function total(){let t=0;frames.forEach(r=>{const s=(r[0]||0)+(r[1]||0);t+=s+(r[0]===10?10:s===10?5:0)});return t}
+  function step(dt){ctl.tick(dt);if(!rolling)return;rollT+=dt;const n=6,d=dt/n;
+    for(let k=0;k<n;k++){
+      if(!ball.gut){ball.x+=ball.vx*d;ball.y+=ball.vy*d;if(ball.x<L0+2||ball.x>L1-2){ball.gut=true;ball.vx=0;ball.x=ball.x<L0+2?L0-12:L1+12;Sfx.locked&&Sfx.locked()}}
+      else ball.y+=ball.vy*d;
+      pins.forEach(p=>{if(p.gone)return;p.x+=p.vx*d;p.y+=p.vy*d;if(p.x<L0||p.x>L1||p.y<30){p.gone=true;p.down=true}});
+      if(!ball.gut&&ball.y>30)pins.forEach(p=>{if(!p.gone&&ballHit(ball,p,.6))p.down=true});
+      for(let i=0;i<pins.length;i++)for(let j=i+1;j<pins.length;j++){const A=pins[i],B=pins[j];if(!A.gone&&!B.gone&&ballHit(A,B,.7)){if(Math.hypot(A.vx,A.vy)>30||Math.hypot(B.vx,B.vy)>30){A.down=B.down=true}}}}
+    const f=Math.pow(.25,dt);pins.forEach(p=>{p.vx*=f;p.vy*=f;if(Math.hypot(p.x-p.ox,p.y-p.oy)>5)p.down=true});
+    const pinsStill=pins.every(p=>p.gone||Math.hypot(p.vx,p.vy)<5);
+    if((ball.y<20&&pinsStill&&rollT>.6)||rollT>6)afterRoll()}
+  function afterRoll(){rolling=false;const fell=pins.filter(p=>p.down).length,r=frames[frame]||(frames[frame]=[]);const prev=r[0]||0;r[roll]=roll===0?fell:fell-prev;
+    if(roll===0&&fell===10){$('bwM').textContent='STRIKE! 🎳';Sfx.fanfare&&Sfx.fanfare();nextFrame()}
+    else if(roll===0){roll=1;pins=pins.filter(p=>!p.down);place();$('bwM').textContent=`Frame ${frame+1} · roll 2`}
+    else{if(fell===10){$('bwM').textContent='Spare! ✨';Sfx.coin()}nextFrame()}
+    scoreRow()}
+  function nextFrame(){frame++;roll=0;if(frame>=FR){ending=true;setTimeout(end,900);return}setTimeout(()=>{if(!mgOn(id))return;rack();place();$('bwM').textContent=`Frame ${frame+1} · roll 1`},700)}
+  function paint(){g.setTransform(2,0,0,2,0,0);g.fillStyle='#1a1d2a';g.fillRect(0,0,W,H);g.fillStyle='#3a3f52';g.fillRect(L0-20,0,20,H);g.fillRect(L1,0,20,H);
+    const gr=g.createLinearGradient(L0,0,L1,0);gr.addColorStop(0,'#d9a866');gr.addColorStop(.5,'#ecc58a');gr.addColorStop(1,'#d9a866');g.fillStyle=gr;g.fillRect(L0,0,L1-L0,H);
+    g.strokeStyle='rgba(120,80,30,.25)';for(let x=L0;x<L1;x+=10){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}
+    g.fillStyle='#7a4d1e';for(let k=0;k<7;k++){const x=L0+(k+1)*(L1-L0)/8,y=H-150;g.beginPath();g.moveTo(x,y-8);g.lineTo(x-4,y);g.lineTo(x+4,y);g.fill()}
+    g.fillStyle='rgba(0,0,0,.35)';g.fillRect(L0,H-90,L1-L0,2);g.fillStyle='#0c0e16';g.fillRect(L0-20,0,L1-L0+40,24);
+    pins.forEach(p=>{if(p.gone)return;g.fillStyle=p.down?'rgba(245,240,230,.55)':'#f6f2ea';g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill();g.fillStyle='#c8333a';g.beginPath();g.arc(p.x,p.y,2.2,0,7);g.fill()});
+    if(ball.y>10){g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.arc(ball.x+2,ball.y+3,BR,0,7);g.fill();const bg=g.createRadialGradient(ball.x-4,ball.y-4,2,ball.x,ball.y,BR);bg.addColorStop(0,'#7aa8ff');bg.addColorStop(1,'#203a8a');g.fillStyle=bg;g.beginPath();g.arc(ball.x,ball.y,BR,0,7);g.fill()}
+    ctl.draw(g,ball,70)}
+  function loop(ts){if(!mgOn(id))return;const dt=lastTs?Math.min(.033,(ts-lastTs)/1000):0;lastTs=ts;step(dt);paint();requestAnimationFrame(loop)}
+  function end(){if(!mgOn(id))return;MG.id++;const t=total(),co=Math.floor(t/4),st=10+Math.min(25,Math.floor(t/3));
+    finishAct(st,co);openModal(actHead(a)+`<div class="big">${t}</div><p class="sub">points over ${FR} frames (strike +10 bonus, spare +5)</p><div class="pillrow">${frames.map((r,i)=>`<span class="pill">F${i+1}: ${r[0]===10?'X':(r[0]||0)+' '+((r[0]||0)+(r[1]||0)===10?'/':(r[1]||0))}</span>`).join('')}</div><div class="pillrow"><span class="pill">Stress −${st}</span><span class="pill">🪙 +${co} Mall Coins</span></div><div style="text-align:right;display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost" data-act="close">Back to the mall</button><button class="btn" id="bwAgain">Bowl again (AED 20)</button></div>`);
+    onTap('#bwAgain',()=>{closeModal();openBowling()})}
+  scoreRow();requestAnimationFrame(loop);
+}
+window.__mall={ACTS,openSnooker,openBowling,openStaffChat,openDate,openArcade,openLounge,openGolf,simStep,checkMishaps,updateStress,render,game,sim,player,stores,Sfx,route:()=>route,startGame,keys,endGame,openShop,buy,interact,get nearest(){return nearest}};
 init();
 })();
 </script>
