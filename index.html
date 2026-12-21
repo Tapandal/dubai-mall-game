@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Dubai Mall – The Living Mall (v0.4)</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b0e16">
 <style>
 :root{--gold:#d9b36c;--gold2:#f3dca2;--ink:#0f131d;--glass:rgba(15,19,30,.74);--cream:#f6eedc;--mut:#a9a493;--ok:#6fd3a0;--warn:#f0b35a;--bad:#e8776a;--line:rgba(217,179,108,.28)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -103,6 +104,67 @@ canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hbar .z{position:absolute;top:0;bottom:0;background:rgba(111,211,160,.55);border-left:2px solid #6fd3a0;border-right:2px solid #6fd3a0}
 .hbar .m{position:absolute;top:2px;bottom:2px;width:6px;margin-left:-3px;border-radius:3px;background:#f3dca2;box-shadow:0 0 8px #f3dca2}
 @media (max-width:900px){#listPanel{width:190px}#sidePanel{width:190px}#minimap{width:170px;height:96px}#hints{display:none}}
+
+/* ===== MOBILE / TOUCH ===== */
+html,body{touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+.box{touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#touch{position:fixed;inset:0;pointer-events:none;display:none;z-index:5}
+body.touch #touch{display:block}
+body.touch #hints{display:none}
+#joyZone{position:absolute;left:0;bottom:0;width:55%;height:62%;pointer-events:auto}
+#joyBase{position:absolute;width:128px;height:128px;margin:-64px 0 0 -64px;border-radius:50%;border:2px solid rgba(217,179,108,.45);background:radial-gradient(circle,rgba(15,19,30,.35),rgba(15,19,30,.6));opacity:.55;transition:opacity .2s;pointer-events:none}
+#joyBase.on{opacity:1;transition:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3dca2,#c79a49);box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.tbtn{position:absolute;pointer-events:auto;border-radius:50%;border:1.5px solid var(--gold);background:var(--glass);color:var(--gold2);font:700 13px/1 inherit;display:grid;place-items:center;text-align:center;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.4);touch-action:none}
+.tbtn:active,.tbtn.on{background:rgba(217,179,108,.35)}
+.tbtn small{display:block;font-size:9px;letter-spacing:.12em;color:inherit;opacity:.7;margin-top:3px;font-weight:600}
+#tAct{right:calc(22px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));width:84px;height:84px;font-size:15px;background:linear-gradient(#e6c47e,#c79a49);color:#1c1405}
+#tAct.idle{opacity:.45;filter:grayscale(.6)}
+#tRun{right:calc(118px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:62px;height:62px;font-size:20px}
+#tMap{right:calc(30px + env(safe-area-inset-right));bottom:calc(128px + env(safe-area-inset-bottom));width:56px;height:56px;font-size:20px}
+#tbar{position:absolute;right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#tbar .tbtn{position:static;width:40px;height:40px;border-radius:12px;font-size:17px}
+body.touch #prompt{pointer-events:auto;cursor:pointer}
+body.touch #prompt kbd{font-size:11px}
+body.touch #offers .of.clk{padding:8px 4px}
+body.touch #sidePanel{display:none}
+body.touch.side #sidePanel{display:block}
+body.touch .btn{padding:11px 18px;font-size:14px}
+body.touch #modalBox,body.touch #startBox{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+/* compact HUD for phones */
+@media (max-width:760px),(max-height:520px){
+ body.touch #topbar{top:calc(6px + env(safe-area-inset-top));gap:5px}
+ body.touch .chip{min-width:0;padding:4px 10px;white-space:nowrap}
+ body.touch .chip .lbl{font-size:8px;letter-spacing:.14em}
+ body.touch .chip .val{font-size:15px}
+ body.touch #stressWrap{top:calc(50px + env(safe-area-inset-top));width:190px;font-size:8px}
+ body.touch #toast{top:calc(74px + env(safe-area-inset-top)) !important;white-space:normal;width:max-content;max-width:86vw;text-align:center;font-size:13px}
+ body.touch #boost{top:calc(64px + env(safe-area-inset-top))}
+ body.touch #listPanel{left:calc(8px + env(safe-area-inset-left));top:calc(74px + env(safe-area-inset-top));width:min(230px,62vw);padding:8px 10px;max-height:46vh;overflow:auto}
+ body.touch .li{font-size:12px;padding:3px 0}
+ body.touch #sidePanel{right:calc(56px + env(safe-area-inset-right));top:calc(74px + env(safe-area-inset-top));width:min(220px,58vw);padding:8px 10px;max-height:60vh;overflow:auto;pointer-events:auto}
+ body.touch #minimap{width:100%;height:auto}
+ body.touch #ticker{left:calc(8px + env(safe-area-inset-left));bottom:calc(200px + env(safe-area-inset-bottom));width:min(280px,64vw)}
+ body.touch #ticker .tk{font-size:11px;padding:5px 9px}
+ body.touch #prompt{bottom:calc(150px + env(safe-area-inset-bottom));font-size:13px;padding:9px 16px;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .box{padding:16px 16px;max-height:88vh;max-height:88dvh}
+ .box h1{font-size:22px}.box h2{font-size:19px}
+ .grid2,.dirgrid{grid-template-columns:1fr}
+ .row{gap:8px}.row .ic{font-size:22px;width:30px}.row .pr{min-width:70px;font-size:15px}
+ .row .btn{padding:9px 12px}
+ .big{font-size:40px}
+}
+/* landscape phones: lift prompt/ticker less */
+@media (max-height:520px) and (orientation:landscape){
+ body.touch #prompt{bottom:calc(16px + env(safe-area-inset-bottom))}
+ body.touch #ticker{bottom:auto;top:calc(74px + env(safe-area-inset-top));left:auto;right:calc(56px + env(safe-area-inset-right));width:min(260px,34vw)}
+ body.touch #listPanel{max-height:62vh}
+ body.touch #joyZone{height:80%}
+ #tbar{flex-direction:row}
+ #tMap{right:calc(186px + env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom))}
+ body.touch.side #ticker{display:none}
+}
+#rotateTip{display:none}
 </style>
 </head>
 <body>
@@ -127,6 +189,13 @@ canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div id="ticker"></div>
   <div id="prompt" class="panel"></div>
   <div id="hints">WASD / Arrows – walk &nbsp;·&nbsp; Shift – hurry<br>E – interact &nbsp;·&nbsp; L – list &nbsp;·&nbsp; M – map / route &nbsp;·&nbsp; N – sound &nbsp;·&nbsp; P – pause &nbsp;·&nbsp; +/– zoom</div>
+</div>
+<div id="touch">
+  <div id="joyZone"><div id="joyBase"><div id="joyKnob"></div></div></div>
+  <div id="tbar"><button class="tbtn" id="tPause" aria-label="Pause">⏸</button><button class="tbtn" id="tInfo" aria-label="Map and offers">🗺</button><button class="tbtn" id="tList" aria-label="Shopping list">📝</button><button class="tbtn" id="tSnd" aria-label="Sound">🔊</button><button class="tbtn" id="tZin" aria-label="Zoom in">＋</button><button class="tbtn" id="tZout" aria-label="Zoom out">－</button></div>
+  <button class="tbtn" id="tMap" aria-label="Directory">🧭</button>
+  <button class="tbtn" id="tRun" aria-label="Hurry">🏃</button>
+  <button class="tbtn idle" id="tAct" aria-label="Interact">TAP<small>ACTION</small></button>
 </div>
 <div class="overlay" id="modal"><div class="box panel" id="modalBox"></div></div>
 <div class="overlay on" id="start"><div class="box panel" id="startBox" style="width:min(860px,95vw)"></div></div>
@@ -214,6 +283,7 @@ canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block}
 }
 </script>
 <script>
+var IS_TOUCH=/[?&]touch=1/.test(location.search)||(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||('ontouchstart' in window&&navigator.maxTouchPoints>0),IKEY=IS_TOUCH?'TAP':'E';
 /* safety: never let a tiny negative radius from animation maths crash a frame */
 (function(){const P=CanvasRenderingContext2D.prototype,E=P.ellipse,A=P.arc;
 P.ellipse=function(x,y,rx,ry,...r){return E.call(this,x,y,Math.max(0,rx||0),Math.max(0,ry||0),...r)};
@@ -1115,8 +1185,8 @@ function findNearest(){
   interactables().forEach(o=>{const d=Math.hypot(o.x-player.x,o.y-player.y)-o.r;if(d<0&&d<bs){bs=d;best=o}});
   nearest=best;const pr=$('prompt');
   if(!best){pr.style.display='none';return}
-  let txt;if(best.k==='store'){const s=best.s,[cl,ck]=crowdLabel(s);txt=`<kbd>E</kbd>Enter <b>${s.short}</b> <span style="color:var(--mut)">· ${s.explored?cl:'Unexplored'}</span>`}
-  else txt=`<kbd>E</kbd>${best.label}`;
+  let txt;if(best.k==='store'){const s=best.s,[cl,ck]=crowdLabel(s);txt=`<kbd>${IKEY}</kbd>Enter <b>${s.short}</b> <span style="color:var(--mut)">· ${s.explored?cl:'Unexplored'}</span>`}
+  else txt=`<kbd>${IKEY}</kbd>${best.label}`;
   pr.innerHTML=txt;pr.style.display='block';
 }
 function interact(){
@@ -1141,8 +1211,9 @@ function movePlayer(dt){
   if(player.stun>0)player.stun-=dt;
   let ix=0,iy=0;
   if(!(player.stun>0)){if(keys.KeyW||keys.ArrowUp)iy-=1;if(keys.KeyS||keys.ArrowDown)iy+=1;if(keys.KeyA||keys.ArrowLeft)ix-=1;if(keys.KeyD||keys.ArrowRight)ix+=1}
-  const m=Math.hypot(ix,iy);if(m>0){ix/=m;iy/=m}
-  const sp=3.3*((keys.ShiftLeft||keys.ShiftRight)?1.45:1)*(game.boost>0?1.3:1)*(hasPerk('shoes')?1.1:1)*(player.inCloud?.55:1);
+  if(!(player.stun>0)&&joy.on){ix+=joy.x;iy+=joy.y}
+  const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m}
+  const sp=3.3*((keys.ShiftLeft||keys.ShiftRight||touchRun)?1.45:1)*(game.boost>0?1.3:1)*(hasPerk('shoes')?1.1:1)*(player.inCloud?.55:1);
   let tx=(ix*.5+iy)*sp,ty=(-ix*.5+iy)*sp,acc=14;
   const jit=STRESS.v>75?(STRESS.v-75)/25*.2:0;if(jit&&m>0){tx*=1+(rnd()-.5)*jit*2;ty*=1+(rnd()-.5)*jit*2}
   if(player.slip){const s=player.slip;s.t-=dt;tx=s.vx*1.4;ty=s.vy*1.4;acc=3;if(s.t<=0)player.slip=null}
@@ -1222,7 +1293,7 @@ const HAG_DIFF={fashion:1.25,jewel:1.2,dept:1,tech:.95,books:.85,sport:.95,toys:
 function startHaggle(s,i){
   const it=s.items[i];if(s.hagLock>sim.t){toast('The shopkeeper is not in the mood to haggle right now.');return}
   it.hagTried=true;game.timeLeft-=5;const diff=HAG_DIFF[s.kind]||1,calm=1-STRESS.v/100;
-  hag={s,i,round:0,hits:0,miss:0,pos:0,dir:1,spd:(.85+.25*diff)*(1+STRESS.v/100*.35),zw:clamp((.22+.10*calm)*(hasPerk('tongue')?1.25:1)/diff,.1,.4),zc:.3+rnd()*.4,done:false,msg:'Click “Make an offer!” (or press Space) when the marker is in the green zone.',last:0};
+  hag={s,i,round:0,hits:0,miss:0,pos:0,dir:1,spd:(.85+.25*diff)*(1+STRESS.v/100*.35),zw:clamp((.22+.10*calm)*(hasPerk('tongue')?1.25:1)/diff,.1,.4),zc:.3+rnd()*.4,done:false,msg:(IS_TOUCH?'Tap':'Click')+' “Make an offer!” (or press Space) when the marker is in the green zone.',last:0};
   renderHaggle();requestAnimationFrame(haggleTick);
 }
 function haggleTick(ts){
@@ -1260,7 +1331,7 @@ function renderMenu(){
    <div class="mcard daily" data-daily="1"><b>📅 Daily Challenge · ${dm.icon} ${dm.name}</b><small>Everyone gets the same list today. ${db?'Your best today: '+db+' pts.':'No score yet today.'} Bonus coins for playing.</small></div>
    <div style="letter-spacing:.2em;font-size:10px;color:var(--gold);margin-top:12px">CHOOSE A MISSION</div>
    <div class="mgrid">${DATA.missions.map(m=>`<div class="mcard" data-mission="${m.id}"><b>${m.icon} ${m.name}</b><small>${m.blurb}${profile.best[m.id]?'<br>Best: '+profile.best[m.id]+' pts':''}</small></div>`).join('')}<div class="mcard" data-perks="1"><b>🛍️ Perk shop</b><small>Spend Mall Coins on permanent perks.</small></div></div>
-   <p style="font-size:12px;color:var(--mut);line-height:1.6">WASD / arrows to walk · E to interact · Shift to hurry. Beat the clock, outsmart Madame Zara and keep calm.</p>`;
+   <p style="font-size:12px;color:var(--mut);line-height:1.6">${IS_TOUCH?'Drag the left side of the screen to walk · tap ACTION to interact · 🏃 to hurry · 🧭 for the directory.':'WASD / arrows to walk · E to interact · Shift to hurry.'} Beat the clock, outsmart Madame Zara and keep calm.</p>`;
 }
 function briefing(m,seedNum){
   newMission(m,seedNum);game.mode=seedNum?'daily':'free';
@@ -1329,7 +1400,7 @@ function endGame(reason){
 /* ---------- 7. RENDER ---------- */
 const canvas=$('game'),ctx=canvas.getContext('2d');
 let cw=0,ch=0,dpr=1,zoomUser=1,zoom=1,dprCap=1.25,perfT=0,perfN=0;const cam={x:0,y:0};
-function resize(){cw=innerWidth;ch=innerHeight;dpr=Math.min(window.devicePixelRatio||1,dprCap);canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr);zoom=clamp(ch/780,.7,1.25)*zoomUser}
+function resize(){cw=innerWidth;ch=innerHeight;dpr=Math.min(window.devicePixelRatio||1,dprCap);canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr);zoom=(IS_TOUCH?clamp(Math.min(ch,cw*1.6)/780,.6,1.25):clamp(ch/780,.7,1.25))*zoomUser}
 addEventListener('resize',resize);
 
 let floorC,railS,railE,storeSprs=[];
@@ -1570,7 +1641,7 @@ function frameBody(now){
     if(game.timeLeft<=0)endGame('time');
   }else if(game.state==='start'){simStep(dt)}
   else if(modalOpen)$('prompt').style.display='none';
-  if(Sfx.on)Sfx.update(dt,{stress:game.state==='play'&&!modalOpen?STRESS.v:0,crowd:Math.min(1,sim.npcs.length/(CFG.npcMax*sim.crowdMul)),fd:Math.hypot(player.x-fountain.x,player.y-fountain.y),sd:Math.hypot(player.x-STAGE.x,player.y-STAGE.y),perform:!!sim.perform,moving:player.moving&&!player.auto&&game.state==='play'&&!modalOpen,speed:(keys.ShiftLeft||keys.ShiftRight)?1.45:1});
+  if(Sfx.on)Sfx.update(dt,{stress:game.state==='play'&&!modalOpen?STRESS.v:0,crowd:Math.min(1,sim.npcs.length/(CFG.npcMax*sim.crowdMul)),fd:Math.hypot(player.x-fountain.x,player.y-fountain.y),sd:Math.hypot(player.x-STAGE.x,player.y-STAGE.y),perform:!!sim.perform,moving:player.moving&&!player.auto&&game.state==='play'&&!modalOpen,speed:(keys.ShiftLeft||keys.ShiftRight||touchRun)?1.45:1});
   const sh=game.state==='play'&&STRESS.v>85?(STRESS.v-85)/15*2.2:0;shakeX=(rnd()-.5)*sh;shakeY=(rnd()-.5)*sh;
   const p=pt(player.x,player.y);cam.x+=(p[0]-cam.x)*Math.min(1,dt*5);cam.y+=(p[1]-26-cam.y)*Math.min(1,dt*5);
   render();
@@ -1588,6 +1659,37 @@ function init(){
 sim.onDoor=st=>Sfx.door(Math.hypot(st.door.x-player.x,st.door.y-player.y));
 sim.onNPCBuy=st=>Sfx.cash(Math.hypot(st.door.x-player.x,st.door.y-player.y)+3);
 const _feed=sim.onFeed;sim.onFeed=(m,k)=>{_feed(m,k);if(k==='sale')Sfx.pa()};
+
+/* ---------- 8. MOBILE / TOUCH CONTROLS ---------- */
+const joy={on:false,x:0,y:0,id:null,cx:0,cy:0};let touchRun=false;
+function enableTouch(){if(document.body.classList.contains('touch'))return;document.body.classList.add('touch');IS_TOUCH=true;IKEY='TAP';resize();if(game.state==='start')renderMenu()}
+if(IS_TOUCH){document.body.classList.add('touch');if(innerWidth<760||innerHeight<520){listShown=false;$('listPanel').style.display='none'}}
+addEventListener('touchstart',()=>enableTouch(),{once:true,passive:true});
+const key=code=>{dispatchEvent(new KeyboardEvent('keydown',{code}));keys[code]=false};
+{const zone=$('joyZone'),base=$('joyBase'),knob=$('joyKnob'),R=56;
+ const home=()=>{const r=zone.getBoundingClientRect();base.style.left=Math.min(110,r.width*.4)+'px';base.style.top=(r.height-110)+'px';knob.style.transform=''};
+ const end=e=>{if(e.pointerId!==joy.id)return;joy.on=false;joy.id=null;joy.x=joy.y=0;base.classList.remove('on');home()};
+ zone.addEventListener('pointerdown',e=>{if(joy.id!==null)return;e.preventDefault();Sfx.init&&Sfx.init();joy.id=e.pointerId;zone.setPointerCapture(e.pointerId);
+   const r=zone.getBoundingClientRect();joy.cx=e.clientX;joy.cy=e.clientY;base.style.left=(e.clientX-r.left)+'px';base.style.top=(e.clientY-r.top)+'px';base.classList.add('on');joy.on=true;joy.x=joy.y=0});
+ zone.addEventListener('pointermove',e=>{if(e.pointerId!==joy.id)return;e.preventDefault();let dx=e.clientX-joy.cx,dy=e.clientY-joy.cy;const d=Math.hypot(dx,dy);
+   if(d>R){dx*=R/d;dy*=R/d}knob.style.transform=`translate(${dx}px,${dy}px)`;const m=Math.min(1,d/R);
+   if(m<.15){joy.x=joy.y=0}else{const k=Math.min(1,(m-.15)/.7)/Math.hypot(dx,dy);joy.x=dx*k;joy.y=dy*k}});
+ zone.addEventListener('pointerup',end);zone.addEventListener('pointercancel',end);
+ addEventListener('resize',home);home();}
+const tap=(id,fn)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{Sfx.click&&Sfx.click()}catch(_){}fn(e)});
+tap('tAct',()=>{if(game.state==='play'&&!modalOpen)interact()});
+tap('tRun',()=>{touchRun=!touchRun;$('tRun').classList.toggle('on',touchRun);toast(touchRun?'Hurrying – faster, but watch your stress':'Walking normally')});
+tap('tMap',()=>key('KeyM'));
+tap('tPause',()=>key('KeyP'));
+tap('tList',()=>key('KeyL'));
+tap('tSnd',()=>{key('KeyN');$('tSnd').textContent=Sfx.on?'🔊':'🔇'});
+tap('tZin',()=>key('Equal'));tap('tZout',()=>key('Minus'));
+tap('tInfo',()=>{document.body.classList.toggle('side');$('tInfo').classList.toggle('on',document.body.classList.contains('side'))});
+$('prompt').addEventListener('click',()=>{if(IS_TOUCH&&game.state==='play'&&!modalOpen)interact()});
+setInterval(()=>{$('tAct').classList.toggle('idle',!(nearest&&game.state==='play'&&!modalOpen&&!player.auto));$('touch').style.visibility=game.state==='play'?'visible':'hidden'},150);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&game.state==='play'&&!modalOpen&&!paused)key('KeyP')});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>e.preventDefault());
 window.__mall={simStep,checkMishaps,updateStress,render,game,sim,player,stores,Sfx,route:()=>route,startGame,keys,endGame,openShop,buy,interact,get nearest(){return nearest}};
 init();
 })();
